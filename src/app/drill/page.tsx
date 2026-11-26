@@ -12,7 +12,7 @@ export default async function DrillPage() {
 
   return (
     <ComingSoon
-      phase="Phase 4 · Drill"
+      phase="Phase 4: Drill"
       title="Practice what you miss"
       description="A practice set built from the concepts you miss most, starting with boundary conditions, initialization and recursion."
     >

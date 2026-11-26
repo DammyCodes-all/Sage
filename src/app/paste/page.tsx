@@ -12,7 +12,7 @@ export default async function PastePage() {
 
   return (
     <ComingSoon
-      phase="Phase 2 · Generate"
+      phase="Phase 2: Generate"
       title="Paste code and check it"
       description="Pick Python, JavaScript/TypeScript or Other, paste up to about 60 lines, and choose Check or Trace."
     >

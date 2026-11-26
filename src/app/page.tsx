@@ -51,7 +51,7 @@ const MODES = [
     phase: "Phase 4",
     icon: Repeat2,
     description:
-      "Practice built from the concepts you miss most — boundary conditions, initialization and recursion first.",
+      "Practice built from the concepts you miss most: boundary conditions, initialization and recursion first.",
     featured: false,
   },
 ] as const;
@@ -285,7 +285,7 @@ export default async function HomePage() {
               <div>
                 <p className="text-title">The calibration gap</p>
                 <p className="mt-1 text-xs text-muted">
-                  Confidence rescaled to a 0–100 scale.
+                  Confidence rescaled to a 0 to 100 scale.
                 </p>
               </div>
               <Badge tone="warning" className="self-start">

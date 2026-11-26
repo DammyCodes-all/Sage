@@ -22,7 +22,7 @@ export default async function ConsentPage() {
       <PageHeader
         title="Study notice and consent"
         description="Read this before you start. It explains what Sage does, what is stored and what you can choose."
-        meta={<Badge tone="accent">CSC 333 · LASU</Badge>}
+        meta={<Badge tone="accent">CSC 333, LASU</Badge>}
       />
 
       {profile ? (
