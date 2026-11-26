@@ -13,6 +13,7 @@ export type QuizQuestion = {
   options: string[];
   code: string;
   language: string;
+  verified: boolean;
 };
 
 function toQuizQuestion(row: {
@@ -23,6 +24,7 @@ function toQuizQuestion(row: {
   options: unknown;
   code: string;
   language: string;
+  verified: boolean;
 }): QuizQuestion | null {
   if (!isConceptId(row.concept)) return null;
   if (!Array.isArray(row.options) || row.options.length !== 4) return null;
@@ -37,6 +39,7 @@ function toQuizQuestion(row: {
     options: row.options as string[],
     code: row.code,
     language: row.language,
+    verified: row.verified,
   };
 }
 
@@ -51,6 +54,7 @@ export async function getBankQuestions(): Promise<QuizQuestion[]> {
       options: questions.options,
       code: snippets.code,
       language: snippets.language,
+      verified: questions.verified,
     })
     .from(questions)
     .innerJoin(snippets, eq(questions.snippetId, snippets.id))
@@ -90,6 +94,7 @@ export async function getAttemptQuestions(
         options: questions.options,
         code: snippets.code,
         language: snippets.language,
+        verified: questions.verified,
       })
       .from(questions)
       .innerJoin(snippets, eq(questions.snippetId, snippets.id))

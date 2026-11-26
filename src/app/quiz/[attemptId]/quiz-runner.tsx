@@ -24,11 +24,17 @@ type QuizRunnerProps = {
   attemptId: string;
   items: QuizQuestion[];
   initial: Record<string, AnsweredState>;
+  codeHtml: Record<string, string>;
 };
 
 const LETTERS = ["A", "B", "C", "D"];
 
-export function QuizRunner({ attemptId, items, initial }: QuizRunnerProps) {
+export function QuizRunner({
+  attemptId,
+  items,
+  initial,
+  codeHtml,
+}: QuizRunnerProps) {
   const router = useRouter();
   const firstOpen = items.findIndex((item) => !initial[item.id]);
   const [index, setIndex] = useState(firstOpen === -1 ? 0 : firstOpen);
@@ -113,13 +119,21 @@ export function QuizRunner({ attemptId, items, initial }: QuizRunnerProps) {
         <span className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
           Question {index + 1} of {items.length}
         </span>
-        <Badge tone="outline" className="font-mono">
-          {getConcept(item.concept).label}
-        </Badge>
+        <span className="flex items-center gap-2">
+          {item.verified ? null : <Badge tone="warning">Unverified</Badge>}
+          <Badge tone="outline" className="font-mono">
+            {getConcept(item.concept).label}
+          </Badge>
+        </span>
       </div>
 
       <div className="mt-4">
-        <CodeBlock code={item.code} language={item.language} lineNumbers />
+        <CodeBlock
+          code={item.code}
+          html={codeHtml[item.id]}
+          language={item.language}
+          lineNumbers
+        />
       </div>
 
       <p className="mt-5 text-base font-medium">{item.prompt}</p>

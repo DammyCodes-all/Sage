@@ -53,12 +53,12 @@ Done when: a learner finishes the bank and sees their confidence gap.
 
 Needs `GEMINI_API_KEY` before starting.
 
-- [ ] `/paste` form: language picker, 60-line box with counter, Check/Trace choice
-- [ ] `POST /api/generate`: model call, Zod-validated JSON, cache by `code_hash` + language
-- [ ] Pyodide worker, lazy-loaded on Python only, 5s timeout, load progress
-- [ ] Output questions: real output replaces model guess; discard if answer not in options, retry once
-- [ ] Bug questions: original vs fixed run, keep only on divergence
-- [ ] Fallback to bank so a learner never gets an empty quiz
+- [x] `/paste` form: language picker, 60-line box with counter, Check/Trace choice
+- [x] `POST /api/generate`: model call, Zod-validated JSON, cache by `code_hash` + language
+- [x] Pyodide worker, lazy-loaded on Python only, 5s timeout, load progress
+- [x] Output questions: real output replaces model guess; discard if answer not in options, retry once
+- [x] Bug questions: original vs fixed run, keep only on divergence
+- [x] Fallback to bank so a learner never gets an empty quiz
 
 Done when: a pasted Python function yields 3+ verified questions.
 

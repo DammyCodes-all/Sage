@@ -150,6 +150,11 @@ export default async function ResultsPage({
                 {getConcept(item.concept).label}
                 {row ? `, certainty ${row.certainty} of 4` : null}
               </p>
+              {item.verified ? null : (
+                <div className="mt-2">
+                  <Badge tone="warning">Unverified</Badge>
+                </div>
+              )}
             </Card>
           );
         })}

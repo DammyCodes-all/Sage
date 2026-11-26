@@ -35,7 +35,7 @@ That mechanism â€” executed correctness plus a per-question confidence rating â€
 ## Capabilities and Constraints
 
 - Three learner modes: Check (quiz on pasted code), Trace (step-by-step explanation) and Drill (practice from missed concepts).
-- Python and JavaScript/TypeScript are verified by execution; TypeScript is stripped to JavaScript before running. Any other language is accepted in a clearly labelled unverified mode.
+- Python and JavaScript/TypeScript are verified by execution; TypeScript is stripped to JavaScript before running. Any other language is accepted in a clearly labelled unverified mode. (Python verification is live via Pyodide; the JavaScript runner lands next, so pasted JS is marked unverified for now.)
 - Code runs only in a browser Web Worker with a 5-second timeout. The model API key lives only on the server.
 - Every question carries one concept tag from the fixed list in `src/lib/concepts.ts`: loops, conditionals, boundary, initialization, recursion, strings, lists and arrays, dictionaries and objects, functions, scope.
 - Identity is a generated participant code in a cookie plus a recovery code. No names, emails, matric numbers or passwords are stored.
