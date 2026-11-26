@@ -361,18 +361,16 @@
   }
 
   .pierre-code.with-line-numbers pre.shiki .line {
-    position: relative;
-    padding-left: 3rem;
-    white-space: pre;
+    counter-increment: pierre-line;
   }
 
+  /* Numbers live in the flow (like the line text), so the gutter stays
+     tight and indent never drifts from the border. */
   .pierre-code.with-line-numbers pre.shiki .line::before {
-    counter-increment: pierre-line;
     content: counter(pierre-line);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 2rem;
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.5rem;
     text-align: right;
     color: #636363;
     user-select: none;

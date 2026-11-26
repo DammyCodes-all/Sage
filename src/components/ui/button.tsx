@@ -25,7 +25,6 @@ export const buttonVariants = cva(
         danger:
           "bg-danger text-white hover:bg-danger/90 focus-visible:ring-danger/30",
         link: "h-auto rounded-none p-0 text-accent underline-offset-4 hover:underline focus-visible:ring-0 focus-visible:underline active:translate-y-0",
-        code: "text-code-foreground hover:bg-white/10 focus-visible:ring-accent-soft/40",
       },
       size: {
         sm: "h-8 px-2.5 text-xs",
