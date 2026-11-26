@@ -124,44 +124,44 @@ const TYPE = [
     name: "Display",
     className: "text-display",
     sample: "Understand the code",
-    meta: "clamp(2.5rem, 6.2vw, 4.25rem) · 600 · -0.035em",
+    meta: "clamp(2.5rem, 6.2vw, 4.25rem), 600, -0.035em",
   },
   {
     name: "Headline",
     className: "text-headline",
     sample: "Confidence did not track comprehension.",
-    meta: "clamp(1.75rem, 3.6vw, 2.5rem) · 600 · -0.025em",
+    meta: "clamp(1.75rem, 3.6vw, 2.5rem), 600, -0.025em",
   },
   {
     name: "Title",
     className: "text-title",
     sample: "The calibration gap",
-    meta: "1.25rem · 600 · -0.015em",
+    meta: "1.25rem, 600, -0.015em",
   },
   {
     name: "Body",
     className: "text-body",
     sample:
       "Sage turns code an AI assistant gave you into a short quiz, then shows you what it actually does.",
-    meta: "1rem · 400 · 1.65",
+    meta: "1rem, 400, 1.65",
   },
   {
     name: "Small",
     className: "text-small",
     sample: "Your certainty rating is stored with the concepts you miss.",
-    meta: "0.875rem · 400 · 1.55",
+    meta: "0.875rem, 400, 1.55",
   },
   {
     name: "Label",
     className: "text-label uppercase",
     sample: "Participant code",
-    meta: "0.75rem · 600 · 0.04em",
+    meta: "0.75rem, 600, 0.04em",
   },
   {
     name: "Code",
     className: "font-mono text-code-size",
     sample: "def total(scores):",
-    meta: "JetBrains Mono · 0.8125rem · 1.7",
+    meta: "JetBrains Mono, 0.8125rem, 1.7",
   },
 ] as const;
 
@@ -230,7 +230,7 @@ export default function StyleguidePage() {
         <PageHeader
           title="Sage design system"
           description="The tokens, primitives and patterns behind every learner screen. This route is a development tool and is not shipped."
-          meta={<Badge tone="accent">Internal · not in production</Badge>}
+          meta={<Badge tone="accent">Internal, not in production</Badge>}
         />
       </Container>
 
@@ -298,7 +298,7 @@ export default function StyleguidePage() {
           <div className="grid gap-10 lg:grid-cols-2">
             <Demo
               title="Spacing"
-              description="4px base unit. Sections breathe at 48–64px."
+              description="4px base unit. Sections breathe at 48 to 64px."
             >
               <div className="space-y-2">
                 {[1, 2, 3, 4, 6, 8, 12, 16].map((step) => (
@@ -359,12 +359,12 @@ export default function StyleguidePage() {
 
           <Demo
             title="Motion"
-            description="One authored moment per view. State changes use 150–180ms; reveals use 280ms."
+            description="One authored moment per view. State changes use 150 to 180ms; reveals use 280ms."
           >
             <div className="flex flex-wrap gap-3">
-              <Badge tone="outline">ease-out-quart · 150ms</Badge>
-              <Badge tone="outline">ease-out-expo · 280ms</Badge>
-              <Badge tone="outline">ease-spring · selection only</Badge>
+              <Badge tone="outline">ease-out-quart, 150ms</Badge>
+              <Badge tone="outline">ease-out-expo, 280ms</Badge>
+              <Badge tone="outline">ease-spring, selection only</Badge>
               <Badge tone="warning">prefers-reduced-motion respected</Badge>
             </div>
           </Demo>

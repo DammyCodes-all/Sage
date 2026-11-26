@@ -67,8 +67,9 @@ const SECTIONS = [
     title: "Questions",
     body: (
       <p>
-        Speak to the CSC 333 course coordinator or the research team before
-        taking part if anything here is unclear.
+        Contact Dr. K.A. Sotonwa (CSC 333 supervisor), Department of Computer
+        Science, Lagos State University, if anything here is unclear or if you
+        want your responses deleted. Quote your participant code.
       </p>
     ),
   },
