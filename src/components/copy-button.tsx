@@ -2,16 +2,23 @@
 
 import { useState } from "react";
 
+import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
+
 type CopyButtonProps = {
   value: string;
   label?: string;
   copiedLabel?: string;
+  variant?: "secondary" | "ghost" | "code";
+  className?: string;
 };
 
 export function CopyButton({
   value,
   label = "Copy",
   copiedLabel = "Copied",
+  variant = "secondary",
+  className,
 }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
@@ -37,8 +44,14 @@ export function CopyButton({
   }
 
   return (
-    <button type="button" onClick={copy} className="btn btn-secondary btn-sm">
+    <Button
+      type="button"
+      variant={variant}
+      size="sm"
+      onClick={copy}
+      className={cn("shrink-0", className)}
+    >
       {copied ? copiedLabel : label}
-    </button>
+    </Button>
   );
 }
