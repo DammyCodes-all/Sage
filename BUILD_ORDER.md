@@ -18,9 +18,13 @@ Team decisions logged here so they stick:
 - [x] Design system: tokens, 19 primitives, layout, styleguide (dev-only)
 - [x] Landing, study notice, consent, restore, placeholder pages migrated
 - [x] AI-use options set to paper wording
-- [x] Ethics contact set in study notice
 - [x] Separator cleanup across `src`
 - [x] Public repo created, `main` pushed
+
+## Waiting on humans (not code)
+
+- [ ] Ethics contact confirmed (notice stays generic with no names until then)
+- [ ] `GEMINI_API_KEY` added, just before Generate work starts
 
 ## 1. Bank seed (do first, unblocks Phase 2)
 
