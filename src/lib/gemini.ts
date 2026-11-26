@@ -7,6 +7,13 @@ import { getGeminiConfig } from "./env";
  * The contract the model must satisfy. Options are always candidate
  * program outputs, so the runner can decide correctness by execution:
  * the correct option is the one that equals the real stdout.
+ *
+ * Most pasted code is static: it prints one fixed thing or nothing at
+ * all. `harness` solves that. It is a short snippet appended to the code
+ * before running, so one static file yields many dynamic runs:
+ * a different function call per question, or empty for a plain run.
+ * `stdin` covers programs that read input. Errors count as output:
+ * when the run throws, `claimed_stdout` is the error text.
  */
 const modelQuestionSchema = z
   .object({
@@ -17,6 +24,7 @@ const modelQuestionSchema = z
     proposed_correct: z.number().int().min(0).max(3),
     explanation: z.string().min(1).max(1500),
     stdin: z.string().max(500),
+    harness: z.string().max(500),
     claimed_stdout: z.string().max(2000),
     fixed_code: z.string().max(6000).optional(),
     claimed_fixed_stdout: z.string().max(2000).optional(),
@@ -41,25 +49,38 @@ export type ModelQuestion = z.infer<typeof modelQuestionSchema>;
 const CONCEPT_LIST = CONCEPTS.map((c) => c.id).join(", ");
 
 function buildPrompt(language: string, code: string, count: number): string {
+  const ioNote =
+    language === "javascript"
+      ? "The program reads input through prompt(), readline() or __stdin and writes output through console.log(). Errors count as output: the error message is the stdout."
+      : language === "python"
+        ? "The program reads input through input() or sys.stdin and writes output through print(). Errors count as output: the error message is the stdout."
+        : "The program writes its result to standard output. Errors count as output.";
+  const harnessNote =
+    language === "javascript"
+      ? `"harness" is a short snippet appended to the code before running, e.g. "console.log(double(0))". Use it to create variety: when the code defines functions but prints one fixed thing or nothing, propose a different call per question so each run prints something different. Empty string means a plain run.`
+      : `"harness" is a short snippet appended to the code before running, e.g. "print(double(0))". Use it to create variety: when the code defines functions but prints one fixed thing or nothing, propose a different call per question so each run prints something different. Empty string means a plain run.`;
   return [
     "You write short code-comprehension quizzes for undergraduates learning to read code.",
     `Language: ${language}.`,
+    ioNote,
+    harnessNote,
     "Code under test:",
     "```",
     code,
     "```",
     `Write ${count} multiple-choice questions about the code above.`,
     "Rules:",
-    `- Mix "output" questions (what does this program print for the given stdin) and "bug" questions (what does the buggy program print, where the output exposes the bug).`,
-    `- Every question must be answerable by running the FULL program above once with the given stdin. Never ask about hypothetical edits, different arguments, or values the program does not print. When the program reads input, vary stdin across questions.`,
-    `- Every question has exactly 4 options. Options are candidate program outputs as exact text, each plausible.`,
+    `- Mix "output" questions (what does this run print) and "bug" questions (what does the buggy run print, where the output exposes the bug).`,
+    `- Every question runs base code plus its harness once with its stdin. "claimed_stdout" is that exact run's output. Never ask about edits, arguments, or values outside that run. When the program reads input, vary stdin across questions. When it defines functions, vary the harness call across questions.`,
+    `- Prompts must ask about the actual run, never hypotheticals. Do not write suppose, what if, incorrectly changed, would have, should have. Ask what this run prints, what this call returns, what error this run throws.`,
+    `- Every question has exactly 4 options. Options are candidate program outputs as exact text, each plausible. Errors are options too, as their message text.`,
     `- Exactly one concept tag per question from: ${CONCEPT_LIST}.`,
-    `- "stdin" is the standard input the program is run with (empty string when the program reads no input).`,
-    `- "claimed_stdout" is the exact stdout the ORIGINAL program produces for that stdin.`,
-    `- Bug questions also give "fixed_code" (the corrected program) and "claimed_fixed_stdout" (its exact stdout for the same stdin). The fixed output must differ from the buggy output.`,
+    `- "stdin" is the standard input the run gets (empty string when it reads no input).`,
+    `- "harness" is appended before running (empty string for a plain run).`,
+    `- Bug questions also give "fixed_code" (the corrected program) and "claimed_fixed_stdout" (its exact output for the same stdin and harness). The fixed output must differ from the buggy output.`,
     "- Explanations are one or two sentences, plain language, no markdown.",
     "Return JSON only, matching this shape:",
-    '{"language": "python|javascript|other", "questions": [{"type": "output|bug", "concept": "...", "prompt": "...", "options": ["...", "...", "...", "..."], "proposed_correct": 0, "explanation": "...", "stdin": "", "claimed_stdout": "...", "fixed_code": "...", "claimed_fixed_stdout": "..."}]}',
+    '{"language": "python|javascript|other", "questions": [{"type": "output|bug", "concept": "...", "prompt": "...", "options": ["...", "...", "...", "..."], "proposed_correct": 0, "explanation": "...", "stdin": "", "harness": "", "claimed_stdout": "...", "fixed_code": "...", "claimed_fixed_stdout": "..."}]}',
   ].join("\n");
 }
 
