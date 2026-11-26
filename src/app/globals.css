@@ -1,26 +1,107 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f6f5f0;
+  --surface: #ffffff;
+  --surface-muted: #edf1ea;
+  --foreground: #1b2a22;
+  --muted: #5c6b63;
+  --border: #dbe1d9;
+  --accent: #2f6b4f;
+  --accent-strong: #23513c;
+  --accent-soft: #e4eee7;
+  --accent-contrast: #ffffff;
+  --danger: #a63d2c;
+  --danger-soft: #f7e7e3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0f1512;
+    --surface: #151d18;
+    --surface-muted: #1b251f;
+    --foreground: #e8efe9;
+    --muted: #9aa9a0;
+    --border: #29352e;
+    --accent: #7fbf9c;
+    --accent-strong: #a3d7ba;
+    --accent-soft: #1d2e25;
+    --accent-contrast: #0f1512;
+    --danger: #e08a76;
+    --danger-soft: #33201c;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-accent-contrast hover:bg-accent-strong;
+  }
+
+  .btn-secondary {
+    @apply border border-border bg-surface text-foreground hover:bg-surface-muted;
+  }
+
+  .btn-sm {
+    @apply px-4 py-1.5 text-xs;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border bg-surface;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/25 focus:outline-none;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-muted;
+  }
+
+  .chip-accent {
+    @apply border-transparent bg-accent-soft text-accent;
+  }
 }
