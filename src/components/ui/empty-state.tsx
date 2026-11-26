@@ -1,10 +1,10 @@
-import type { LucideIcon } from "lucide-react";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
 type EmptyStateProps = {
-  icon?: LucideIcon;
+  icon?: IconSvgElement;
   title: string;
   description?: ReactNode;
   action?: ReactNode;
@@ -12,7 +12,7 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({
-  icon: Icon,
+  icon,
   title,
   description,
   action,
@@ -25,9 +25,9 @@ export function EmptyState({
         className,
       )}
     >
-      {Icon ? (
+      {icon ? (
         <span className="mx-auto grid size-10 place-items-center rounded-lg bg-surface-muted text-muted">
-          <Icon aria-hidden className="size-5" />
+          <HugeiconsIcon icon={icon} aria-hidden className="size-5" />
         </span>
       ) : null}
       <p className="mt-3 text-title">{title}</p>
