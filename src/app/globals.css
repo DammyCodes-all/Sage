@@ -315,6 +315,69 @@
     outline-color: var(--accent);
   }
 
+  /* Pierre Dark code blocks (Shiki). The wrapper owns the surface. */
+  .pierre-code pre.shiki {
+    margin: 0;
+    background: transparent !important;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1.7;
+    /* Shiki puts a newline text node between .line spans; collapse those
+       here so rows don't double up. Each .line keeps white-space: pre. */
+    white-space: normal;
+  }
+
+  .pierre-code pre.shiki:focus {
+    outline: none;
+  }
+
+  .pierre-code pre.shiki:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .pierre-code pre.shiki code {
+    display: block;
+  }
+
+  .pierre-code pre.shiki .line {
+    display: block;
+    min-height: 1.7em;
+    padding: 0 0.25rem;
+    border-radius: var(--radius-xs);
+    white-space: pre;
+  }
+
+  /* Line numbers use absolute positioning so highlighted token spans stay inline. */
+
+  .pierre-code pre.shiki .line::selection,
+  .pierre-code pre.shiki .line *::selection {
+    background: rgb(0 159 255 / 0.3);
+  }
+
+  .pierre-code.with-line-numbers pre.shiki code {
+    counter-reset: pierre-line;
+  }
+
+  .pierre-code.with-line-numbers pre.shiki .line {
+    position: relative;
+    padding-left: 3rem;
+    white-space: pre;
+  }
+
+  .pierre-code.with-line-numbers pre.shiki .line::before {
+    counter-increment: pierre-line;
+    content: counter(pierre-line);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2rem;
+    text-align: right;
+    color: #636363;
+    user-select: none;
+  }
+
   /* The one authored moment: the evidence bars draw once on first paint. */
   .calibration-fill {
     transform-origin: left center;
