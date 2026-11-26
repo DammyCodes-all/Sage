@@ -7,3 +7,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Sage project notes
+
+Read `prod_spec.md` before changing product behaviour; it is the source of truth.
+
+- Commands: `pnpm dev`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm db:generate`, `pnpm db:migrate`.
+- Every question is tagged with a `ConceptId` from `src/lib/concepts.ts`. Never invent concept strings.
+- Import `src/lib/db`, `src/lib/env` and `src/lib/participant.ts` only from server components or route handlers.
+- The model writes questions; running the code decides correctness. Never mark a generated answer verified without a runner result.
+- Learners are identified by the `sage_participant` cookie plus a recovery code. Never add names, emails or matric numbers to the schema.
+- Mobile-first: verify screens at 360px wide.
+- Do not start the lecturer side (spec section 13) without explicit approval.
