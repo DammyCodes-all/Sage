@@ -13,11 +13,15 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:seed": "node scripts/seed-bank.mjs",
     "db:studio": "drizzle-kit studio",
     "smoke": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "@radix-ui/react-checkbox": "^1.4.1",
+    "@radix-ui/react-radio-group": "^1.5.1",
+    "@radix-ui/react-select": "^2.4.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",

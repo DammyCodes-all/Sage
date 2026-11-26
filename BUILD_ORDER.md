@@ -1,0 +1,105 @@
+# Sage Build Order
+
+Single checklist for the full build. Tick items as they land. Source of truth
+for behaviour is `prod_spec.md`; product constraints live in `PRODUCT.md`.
+
+Team decisions logged here so they stick:
+
+- Bank is Python-only (no JavaScript bank set). Pasted JS is still verified.
+- AI-use options match the baseline questionnaire exactly.
+- Ethics contact still outstanding: notice stays generic with no names until one is confirmed.
+- LLM key (`GEMINI_API_KEY`) comes later, just before Phase 2.
+- No `·`, em dash or en dash anywhere in `src`.
+
+## 0. Done
+
+- [x] Repo, Next.js + TypeScript + Tailwind, SQLite via Drizzle
+- [x] Participant code + recovery code, cookie gate, restore flow
+- [x] Design system: tokens, 19 primitives, layout, styleguide (dev-only)
+- [x] Landing, study notice, consent, restore, placeholder pages migrated
+- [x] AI-use options set to paper wording
+- [x] Ethics contact set in study notice
+- [x] Separator cleanup across `src`
+- [x] Public repo created, `main` pushed
+
+## 1. Bank seed (do first, unblocks Phase 2)
+
+Source: `FROM CODE GENERATION TO CODE COMPREHENSION.pdf` pp. 29-38 and
+`Google_Form_Build_Guide.docx` (prompts + feedback text).
+
+- [x] All 10 Appendix A items in `src/data/practice-bank.json` (code, 4 options, key, explanation, concept)
+- [x] Answers re-checked by running each snippet
+- [x] Seed script (`pnpm db:seed`) writes `snippets` + `questions` rows (`source=bank`, `verified=true`)
+- [x] Placeholder items removed
+
+Done when: `practices-bank.ts` holds exactly the 10 research items.
+
+## 2. Quiz core (first working learner path)
+
+- [x] `POST /api/attempts` (participant-scoped, mode + snippet)
+- [x] `POST /api/responses` (validates certainty 1-4, computes `is_correct`)
+- [x] `/practice` starts a bank attempt (off `ComingSoon`)
+- [x] `/quiz/[attemptId]`: one question at a time, certainty before reveal, feedback + explanation
+- [x] `/results/[attemptId]`: score, accuracy, avg certainty 0-100, confidence gap, missed concepts
+- [x] Attempt summary math reviewed against spec (gap = avg certainty minus accuracy)
+
+Done when: a learner finishes the bank and sees their confidence gap.
+
+## 3. Generate + Python verify
+
+Needs `GEMINI_API_KEY` before starting.
+
+- [ ] `/paste` form: language picker, 60-line box with counter, Check/Trace choice
+- [ ] `POST /api/generate`: model call, Zod-validated JSON, cache by `code_hash` + language
+- [ ] Pyodide worker, lazy-loaded on Python only, 5s timeout, load progress
+- [ ] Output questions: real output replaces model guess; discard if answer not in options, retry once
+- [ ] Bug questions: original vs fixed run, keep only on divergence
+- [ ] Fallback to bank so a learner never gets an empty quiz
+
+Done when: a pasted Python function yields 3+ verified questions.
+
+## 4. JavaScript + Other
+
+- [ ] JS worker with 5s timeout; TypeScript stripped before run
+- [ ] `toModelLanguage` used at the generate boundary (already in `src/lib/languages.ts`)
+- [ ] Pasted JS verified the same way as Python
+- [ ] `Other` stored `verified=false`, Unverified badge on every question
+
+Done when: pasted JS verifies; Other is always labelled.
+
+## 5. Trace, Drill, Progress
+
+- [ ] Trace: Python variable-by-variable table; JS/Other get a labelled model walkthrough
+- [ ] Drill: misses per concept, top 3 weak concepts, set from bank + verified questions, no model call unless empty
+- [ ] Progress: per-concept accuracy + confidence gap over attempts, learner-only queries
+- [ ] Charts via Recharts, or plain table if time runs short
+
+Done when: Drill builds from a learner's misses; Progress shows weak concepts + trend.
+
+## 6. Polish + deploy + test
+
+- [ ] 360px pass on every learner route, no console or network errors
+- [ ] Error/empty/loading states: failed generate, worker timeout, lost cookie, bad attempt ID
+- [ ] Keyboard quiz flow, visible focus, contrast, reduced-motion respected
+- [ ] First screen under 3s on mobile data; Pyodide stays lazy
+- [ ] Vercel + Turso envs (`DATABASE_URL`, `TURSO_AUTH_TOKEN`, real `RECOVERY_HASH_PEPPER`)
+- [ ] UAT script (sign up, practice quiz, paste Python, paste JS, read trace, run Drill, view progress), 5 testers, failures logged
+- [ ] CSV export of responses, or a documented direct DB query
+
+Cut order if late: animated trace, progress charts, CSV, Drill. Never cut verification or the JS runner.
+
+Done when: 5 testers finish every task unaided.
+
+## 7. Pilot + write-up
+
+- [ ] Recruit 25-35 LASU students who code; run unproctored
+- [ ] Analyse vs baselines (6.40/10, 3.60/4, certainty 3.37 correct vs 2.21 incorrect, KR-20 0.37)
+- [ ] Report verification keep/discard rate as its own result
+- [ ] Paper: Ch. 1 objective/RQ, Ch. 2 tracer tools, Ch. 3 method, Ch. 4 results, Ch. 5 conclusions; state limits plainly
+- [ ] Portfolio: public demo path, README problem-first, results + progress screenshots, verification case study
+
+Done when: responses exported and analysed.
+
+## Out of scope
+
+Lecturer side (spec section 13). Do not start without explicit approval.
