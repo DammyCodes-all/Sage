@@ -24,6 +24,8 @@ const ctx = self as unknown as {
   onmessage: ((event: MessageEvent<RunMessage | LoadMessage>) => void) | null;
 };
 
+export {};
+
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pyodide.js";
 
 let pyodidePromise: Promise<{

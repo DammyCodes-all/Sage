@@ -129,21 +129,36 @@ export async function verifyQuestion(question: {
   type: "output" | "bug";
   options: string[];
   stdin: string;
+  harness: string;
   claimedStdout: string;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
 }): Promise<Verdict> {
-  const actual = await runPython(question.code, question.stdin);
+  const fullCode = question.harness
+    ? `${question.code}\n${question.harness}`
+    : question.code;
+  const actual = await runPython(fullCode, question.stdin);
 
-  if (!actual.ok) return { keep: false };
+  // Timeouts and load failures are never quiz answers. Thrown errors are:
+  // their message text counts as the run's output.
+  if (!actual.ok) {
+    if (
+      actual.error.includes("Timed out") ||
+      actual.error.includes("not loaded")
+    ) {
+      return { keep: false };
+    }
+  }
+  const actualOutput = actual.ok ? actual.output : actual.error;
+
   if (
-    normalizeOutput(actual.output) !== normalizeOutput(question.claimedStdout)
+    normalizeOutput(actualOutput) !== normalizeOutput(question.claimedStdout)
   ) {
     return { keep: false };
   }
 
   const correctIndex = question.options.findIndex(
-    (option) => normalizeOutput(option) === normalizeOutput(actual.output),
+    (option) => normalizeOutput(option) === normalizeOutput(actualOutput),
   );
 
   if (correctIndex === -1) return { keep: false };
@@ -152,15 +167,26 @@ export async function verifyQuestion(question: {
     if (!question.fixedCode || question.claimedFixedStdout === null) {
       return { keep: false };
     }
-    const fixed = await runPython(question.fixedCode, question.stdin);
-    if (!fixed.ok) return { keep: false };
+    const fullFixed = question.harness
+      ? `${question.fixedCode}\n${question.harness}`
+      : question.fixedCode;
+    const fixed = await runPython(fullFixed, question.stdin);
+    if (!fixed.ok) {
+      if (
+        fixed.error.includes("Timed out") ||
+        fixed.error.includes("not loaded")
+      ) {
+        return { keep: false };
+      }
+    }
+    const fixedOutput = fixed.ok ? fixed.output : fixed.error;
     if (
-      normalizeOutput(fixed.output) !==
+      normalizeOutput(fixedOutput) !==
       normalizeOutput(question.claimedFixedStdout)
     ) {
       return { keep: false };
     }
-    if (normalizeOutput(fixed.output) === normalizeOutput(actual.output)) {
+    if (normalizeOutput(fixedOutput) === normalizeOutput(actualOutput)) {
       return { keep: false };
     }
   }
