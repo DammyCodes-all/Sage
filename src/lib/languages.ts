@@ -55,7 +55,9 @@ export const LANGUAGE_IDS = LANGUAGES.map((language) => language.id) as [
   ...Language[],
 ];
 
-const LANGUAGES_BY_ID = new Map(LANGUAGES.map((language) => [language.id, language]));
+const LANGUAGES_BY_ID = new Map(
+  LANGUAGES.map((language) => [language.id, language]),
+);
 
 export function getLanguage(id: Language): LanguageOption {
   const language = LANGUAGES_BY_ID.get(id);

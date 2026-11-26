@@ -43,7 +43,8 @@ export const CONCEPTS: readonly Concept[] = [
   {
     id: "initialization",
     label: "Initialization",
-    description: "Starting values, accumulators and variables that begin empty or negative.",
+    description:
+      "Starting values, accumulators and variables that begin empty or negative.",
   },
   {
     id: "recursion",
@@ -73,7 +74,8 @@ export const CONCEPTS: readonly Concept[] = [
   {
     id: "scope",
     label: "Scope",
-    description: "Where a name is visible, and which binding a reference resolves to.",
+    description:
+      "Where a name is visible, and which binding a reference resolves to.",
   },
 ];
 
@@ -82,7 +84,9 @@ export const CONCEPT_IDS = CONCEPTS.map((concept) => concept.id) as [
   ...ConceptId[],
 ];
 
-const CONCEPTS_BY_ID = new Map(CONCEPTS.map((concept) => [concept.id, concept]));
+const CONCEPTS_BY_ID = new Map(
+  CONCEPTS.map((concept) => [concept.id, concept]),
+);
 
 export function getConcept(id: ConceptId): Concept {
   const concept = CONCEPTS_BY_ID.get(id);

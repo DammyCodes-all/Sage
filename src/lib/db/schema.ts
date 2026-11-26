@@ -72,9 +72,7 @@ export const questions = sqliteTable(
     options: text("options", { mode: "json" }).$type<string[]>().notNull(),
     correctIndex: integer("correct_index").notNull(),
     explanation: text("explanation").notNull(),
-    verified: integer("verified", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    verified: integer("verified", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [
     index("questions_snippet_id_idx").on(table.snippetId),
@@ -102,7 +100,9 @@ export const attempts = sqliteTable(
       .$defaultFn(() => new Date()),
     finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
   },
-  (table) => [index("attempts_user_started_idx").on(table.userId, table.startedAt)],
+  (table) => [
+    index("attempts_user_started_idx").on(table.userId, table.startedAt),
+  ],
 );
 
 export const responses = sqliteTable(
