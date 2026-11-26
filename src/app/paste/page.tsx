@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { Badge } from "@/components/ui/badge";
+import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireProfile } from "@/lib/participant";
+
+import { PasteForm } from "./paste-form";
 
 export const metadata: Metadata = {
   title: "Check and trace",
@@ -11,19 +15,13 @@ export default async function PastePage() {
   await requireProfile();
 
   return (
-    <ComingSoon
-      phase="Phase 2: Generate"
-      title="Paste code and check it"
-      description="Pick Python, JavaScript/TypeScript or Other, paste up to about 60 lines, and choose Check or Trace."
-    >
-      <p>
-        Python and JavaScript answers will be verified by running the code in a
-        Web Worker. Other languages are accepted and clearly marked unverified.
-      </p>
-      <p>
-        The generate route, Pyodide worker and JavaScript runner come after the
-        practice bank works end to end.
-      </p>
-    </ComingSoon>
+    <Container size="measure" className="py-10 sm:py-14">
+      <PageHeader
+        title="Paste code and check it"
+        description="Pick the language, paste up to about 60 lines, and answer 3 to 5 questions on what it does."
+        meta={<Badge tone="accent">Phase 3: Generate</Badge>}
+      />
+      <PasteForm />
+    </Container>
   );
 }
