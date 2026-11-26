@@ -14,8 +14,8 @@ import { AI_USE_IDS, LEVEL_IDS } from "@/lib/study";
 const consentSchema = z.object({
   consent: z.literal(true),
   aiUseFrequency: z.enum(AI_USE_IDS),
-  level: z.enum(LEVEL_IDS).optional(),
-  course: z.string().trim().max(80).optional(),
+  level: z.enum(LEVEL_IDS),
+  course: z.string().trim().min(1).max(80),
 });
 
 export async function POST(request: Request) {
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Choose how often you use AI assistants, then confirm that you have read the study notice.",
+          "Tell us your level, your course and how often you use AI assistants, then confirm that you have read the study notice.",
       },
       { status: 400 },
     );
@@ -55,8 +55,8 @@ export async function POST(request: Request) {
         participantCode,
         recoveryCodeHash: hashRecoveryCode(recoveryCode),
         aiUseFrequency,
-        level: level ?? null,
-        course: course && course.length > 0 ? course : null,
+        level,
+        course,
       });
 
       const response = NextResponse.json(
