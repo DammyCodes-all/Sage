@@ -18,4 +18,5 @@ Read `prod_spec.md` before changing product behaviour; it is the source of truth
 - The model writes questions; running the code decides correctness. Never mark a generated answer verified without a runner result.
 - Learners are identified by the `sage_participant` cookie plus a recovery code. Never add names, emails or matric numbers to the schema.
 - Mobile-first: verify screens at 360px wide.
+- Design system: tokens in `src/app/globals.css`, primitives in `src/components/ui`, living docs in `DESIGN.md` + `/styleguide` (dev-only). Controls 6px radius, cards 14px, targets ≥40px tall, mono for code/measured values only.
 - Do not start the lecturer side (spec section 13) without explicit approval.

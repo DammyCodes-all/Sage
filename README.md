@@ -176,7 +176,8 @@ If time runs short, cut in this order: animated trace, progress charts (keep a p
 - Every database query is scoped to the participant code before it returns data.
 - Mobile-first: check every screen at 360px wide.
 - No names, emails or matric numbers in the schema or logs.
-- Run `pnpm typecheck`, `pnpm lint` and `pnpm build` before opening a pull request.
+- Design system: import primitives from `src/components/ui`, never recreate a button or input with utilities. Tokens live in `src/app/globals.css`; documented in `DESIGN.md` with machine-readable frontmatter and `.impeccable/design.json`. Controls use 6px radius, cards 14px; interactive targets are at least 40px tall; mono is for code and measured values only. `/styleguide` is dev-only and 404s in production.
+- Run `pnpm format`, `pnpm typecheck`, `pnpm lint` and `pnpm build` before opening a pull request.
 
 ---
 

@@ -1,0 +1,416 @@
+{
+  "components": [
+    {
+      "css": ".ds-btn-primary { background: #2C664A; color: #FBFAF4; border: none; border-radius: 6px; height: 40px; padding: 0 14px; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 150ms cubic-bezier(0.25,1,0.5,1), transform 150ms cubic-bezier(0.25,1,0.5,1); } .ds-btn-primary:hover { background: #22523B; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(44,102,74,0.3); } .ds-btn-primary:active { transform: translateY(1px); }",
+      "description": "The one action that matters per view.",
+      "html": "<button class=\"ds-btn-primary\">Continue practice</button>",
+      "kind": "button",
+      "name": "Primary Button",
+      "refersTo": "button-primary"
+    },
+    {
+      "css": ".ds-btn-secondary { background: #FBFAF4; color: #17231C; border: 1px solid #D6DBCF; border-radius: 6px; height: 40px; padding: 0 14px; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: border-color 150ms, background-color 150ms; } .ds-btn-secondary:hover { border-color: rgba(44,102,74,0.35); background: #E9ECE2; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(44,102,74,0.3); }",
+      "description": "The alternative next to a primary action.",
+      "html": "<button class=\"ds-btn-secondary\">View progress</button>",
+      "kind": "button",
+      "name": "Secondary Button",
+      "refersTo": "button-secondary"
+    },
+    {
+      "css": ".ds-input { background: #FBFAF4; color: #17231C; border: 1px solid #D6DBCF; border-radius: 6px; height: 40px; padding: 0 12px; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; width: 280px; } .ds-input:hover { border-color: rgba(44,102,74,0.35); } .ds-input:focus { outline: none; border-color: #2C664A; box-shadow: 0 0 0 3px rgba(44,102,74,0.25); } .ds-input::placeholder { color: #55645B; }",
+      "description": "Single-line field with visible label in markup.",
+      "html": "<input class=\"ds-input\" placeholder=\"ABCD-EFGH-JKLM-NPQR\" />",
+      "kind": "input",
+      "name": "Text Input",
+      "refersTo": "input"
+    },
+    {
+      "css": ".ds-card { background: #FBFAF4; color: #17231C; border: 1px solid #D6DBCF; border-radius: 14px; padding: 20px; max-width: 420px; font-family: 'Instrument Sans', system-ui, sans-serif; } .ds-card h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; } .ds-card p { margin: 0; font-size: 14px; line-height: 1.55; color: #55645B; }",
+      "description": "Border-only resting surface for grouped content.",
+      "html": "<div class=\"ds-card\"><h3>Attempt summary</h3><p>Three questions, two correct, one concept to revisit.</p></div>",
+      "kind": "card",
+      "name": "Card",
+      "refersTo": "card"
+    },
+    {
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 11px; font-weight: 600; background: #E1EEE3; color: #2C664A; } .ds-badge-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }",
+      "description": "Status pill with optional live dot.",
+      "html": "<span class=\"ds-badge\"><span class=\"ds-badge-dot\"></span>Verified</span>",
+      "kind": "chip",
+      "name": "Badge",
+      "refersTo": "badge"
+    },
+    {
+      "css": ".ds-nav { display: inline-flex; gap: 4px; background: #F5F3EA; padding: 4px; border-radius: 10px; font-family: 'Instrument Sans', system-ui, sans-serif; } .ds-nav a { text-decoration: none; font-size: 14px; font-weight: 500; color: #55645B; padding: 8px 12px; border-radius: 6px; } .ds-nav a.ds-active { background: #FBFAF4; color: #17231C; box-shadow: 0 1px 2px rgba(23,35,28,0.05); }",
+      "description": "Active route is the only filled item.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" href=\"#\">Practice</a><a href=\"#\">Check</a><a href=\"#\">Drill</a></nav>",
+      "kind": "nav",
+      "name": "Nav Tabs",
+      "refersTo": "nav"
+    },
+    {
+      "css": ".ds-code { background: #141F19; color: #E8EFE8; border-radius: 14px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.7; max-width: 480px; overflow: hidden; } .ds-code-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 11px; letter-spacing: 0.04em; color: #93A79A; border-bottom: 1px solid rgba(255,255,255,0.08); } .ds-code pre { margin: 0; padding: 16px; }",
+      "description": "Dark ink slab for code only, with verification state in the header.",
+      "html": "<div class=\"ds-code\"><div class=\"ds-code-head\"><span>PYTHON</span><span>Verified</span></div><pre>def total(scores):\n    result = -1\n    for score in scores:\n        result += score\n    return result</pre></div>",
+      "kind": "custom",
+      "name": "Code Block",
+      "refersTo": "code-block"
+    },
+    {
+      "css": ".ds-cal { font-family: 'Instrument Sans', system-ui, sans-serif; max-width: 400px; } .ds-cal-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; } .ds-cal-track { height: 10px; border-radius: 999px; background: #E9ECE2; overflow: hidden; margin-bottom: 10px; } .ds-cal-fill-amber { height: 100%; width: 90%; background: #8A5A12; border-radius: 999px; } .ds-cal-fill-sage { height: 100%; width: 64%; background: #2C664A; border-radius: 999px; } .ds-cal-num { font-family: 'JetBrains Mono', monospace; font-size: 13px; }",
+      "description": "Confidence against accuracy on the same 0-100 scale.",
+      "html": "<div class=\"ds-cal\"><div class=\"ds-cal-row\"><span>How sure they felt</span><span class=\"ds-cal-num\">3.60 / 4</span></div><div class=\"ds-cal-track\"><div class=\"ds-cal-fill-amber\"></div></div><div class=\"ds-cal-row\"><span>How well they scored</span><span class=\"ds-cal-num\">6.40 / 10</span></div><div class=\"ds-cal-track\"><div class=\"ds-cal-fill-sage\"></div></div></div>",
+      "kind": "custom",
+      "name": "Calibration Bar",
+      "refersTo": "calibration-bar"
+    }
+  ],
+  "extensions": {
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ],
+    "colorMeta": {
+      "amber": {
+        "canonical": "#8A5A12",
+        "displayName": "Amber",
+        "role": "warning",
+        "tonalRamp": [
+          "#2c2416",
+          "#4a3a14",
+          "#6f4810",
+          "#8A5A12",
+          "#a97c2e",
+          "#c9a45e",
+          "#e4c893",
+          "#fbf4e6"
+        ]
+      },
+      "amber-soft": {
+        "canonical": "#FBF4E6",
+        "displayName": "Amber Soft",
+        "role": "warning-soft",
+        "tonalRamp": [
+          "#2c2416",
+          "#4a3a14",
+          "#6f4810",
+          "#8A5A12",
+          "#a97c2e",
+          "#c9a45e",
+          "#e4c893",
+          "#fbf4e6"
+        ]
+      },
+      "code": {
+        "canonical": "#141F19",
+        "displayName": "Code Ink",
+        "role": "code",
+        "tonalRamp": [
+          "#0a110d",
+          "#141F19",
+          "#1a251e",
+          "#2c3931",
+          "#3e4c43",
+          "#55645B",
+          "#93A79A",
+          "#E8EFE8"
+        ]
+      },
+      "code-foreground": {
+        "canonical": "#E8EFE8",
+        "displayName": "Code Ink Text",
+        "role": "code-foreground",
+        "tonalRamp": [
+          "#0a110d",
+          "#141F19",
+          "#55645B",
+          "#93A79A",
+          "#c5d4c8",
+          "#dce8de",
+          "#e8efe8",
+          "#fbfaf4"
+        ]
+      },
+      "ink": {
+        "canonical": "#17231C",
+        "displayName": "Ink",
+        "role": "neutral",
+        "tonalRamp": [
+          "#0e1511",
+          "#17231C",
+          "#2c3931",
+          "#3e4c43",
+          "#55645B",
+          "#75827A",
+          "#A2ADA6",
+          "#E9ECE2"
+        ]
+      },
+      "line": {
+        "canonical": "#D6DBCF",
+        "displayName": "Line",
+        "role": "neutral",
+        "tonalRamp": [
+          "#2A372E",
+          "#75827A",
+          "#A2ADA6",
+          "#c5ccc0",
+          "#D6DBCF",
+          "#dedfd2",
+          "#ece9dd",
+          "#f5f3ea"
+        ]
+      },
+      "muted-ink": {
+        "canonical": "#55645B",
+        "displayName": "Muted Ink",
+        "role": "neutral",
+        "tonalRamp": [
+          "#17231C",
+          "#2c3931",
+          "#3e4c43",
+          "#55645B",
+          "#75827A",
+          "#93A79A",
+          "#c5ccc0",
+          "#E9ECE2"
+        ]
+      },
+      "paper": {
+        "canonical": "#F5F3EA",
+        "displayName": "Warm Paper",
+        "role": "neutral",
+        "tonalRamp": [
+          "#2c3931",
+          "#55645B",
+          "#A2ADA6",
+          "#D6DBCF",
+          "#dedfd2",
+          "#ece9dd",
+          "#F5F3EA",
+          "#fbfaf4"
+        ]
+      },
+      "rust": {
+        "canonical": "#9E4527",
+        "displayName": "Rust",
+        "role": "danger",
+        "tonalRamp": [
+          "#32201b",
+          "#572c1d",
+          "#82371F",
+          "#9E4527",
+          "#b85a38",
+          "#d08a6e",
+          "#e8bda9",
+          "#fbf0eb"
+        ]
+      },
+      "rust-soft": {
+        "canonical": "#FBF0EB",
+        "displayName": "Rust Soft",
+        "role": "danger-soft",
+        "tonalRamp": [
+          "#32201b",
+          "#572c1d",
+          "#82371F",
+          "#9E4527",
+          "#b85a38",
+          "#d08a6e",
+          "#e8bda9",
+          "#fbf0eb"
+        ]
+      },
+      "sage": {
+        "canonical": "#2C664A",
+        "displayName": "Sage",
+        "role": "primary",
+        "tonalRamp": [
+          "#163327",
+          "#1b4030",
+          "#22523B",
+          "#2C664A",
+          "#4e8a64",
+          "#77aa87",
+          "#a2c7ac",
+          "#eff6f0"
+        ]
+      },
+      "sage-soft": {
+        "canonical": "#E1EEE3",
+        "displayName": "Sage Soft",
+        "role": "primary-soft",
+        "tonalRamp": [
+          "#163327",
+          "#22523B",
+          "#2C664A",
+          "#4e8a64",
+          "#77aa87",
+          "#a2c7ac",
+          "#c5ddcb",
+          "#eff6f0"
+        ]
+      },
+      "sage-strong": {
+        "canonical": "#22523B",
+        "displayName": "Sage Strong",
+        "role": "primary-strong",
+        "tonalRamp": [
+          "#0e1511",
+          "#163327",
+          "#1b4030",
+          "#22523B",
+          "#2C664A",
+          "#4e8a64",
+          "#77aa87",
+          "#a2c7ac"
+        ]
+      },
+      "surface": {
+        "canonical": "#FBFAF4",
+        "displayName": "Surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "#55645B",
+          "#A2ADA6",
+          "#D6DBCF",
+          "#dedfd2",
+          "#ece9dd",
+          "#F5F3EA",
+          "#FBFAF4",
+          "#ffffff"
+        ]
+      },
+      "surface-muted": {
+        "canonical": "#E9ECE2",
+        "displayName": "Surface Muted",
+        "role": "neutral",
+        "tonalRamp": [
+          "#55645B",
+          "#75827A",
+          "#A2ADA6",
+          "#c5ccc0",
+          "#D6DBCF",
+          "#dedfd2",
+          "#E9ECE2",
+          "#F5F3EA"
+        ]
+      }
+    },
+    "motion": [
+      {
+        "name": "ease-out-quart",
+        "purpose": "Default easing for state transitions (150ms).",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)"
+      },
+      {
+        "name": "ease-out-expo",
+        "purpose": "Reveals and bar draws (280-700ms).",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)"
+      },
+      {
+        "name": "ease-spring",
+        "purpose": "Selection feedback only.",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "xs",
+        "purpose": "Active nav item, small lifted chips.",
+        "value": "0 1px 2px 0 rgb(23 35 28 / 0.05)"
+      },
+      {
+        "name": "sm",
+        "purpose": "Hover lift on linked cards.",
+        "value": "0 1px 3px 0 rgb(23 35 28 / 0.08), 0 1px 2px -1px rgb(23 35 28 / 0.06)"
+      },
+      {
+        "name": "md",
+        "purpose": "Popovers and dropdowns.",
+        "value": "0 8px 24px -12px rgb(23 35 28 / 0.18), 0 2px 6px -2px rgb(23 35 28 / 0.08)"
+      },
+      {
+        "name": "lg",
+        "purpose": "Modals and sheets.",
+        "value": "0 24px 48px -24px rgb(23 35 28 / 0.24), 0 4px 12px -4px rgb(23 35 28 / 0.08)"
+      }
+    ],
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and descriptions, max 44rem measure."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline only."
+      },
+      "headline": { "displayName": "Headline", "purpose": "Section titles." },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headers, small badges."
+      },
+      "title": { "displayName": "Title", "purpose": "Card and panel headings." }
+    }
+  },
+  "generatedAt": "2026-11-26T00:00:00.000Z",
+  "narrative": {
+    "dos": [
+      "Do use semantic tokens (bg-surface, text-muted, border-border). Never hardcode a ramp value in a component.",
+      "Do keep one primary action per view; everything else is secondary or ghost.",
+      "Do use mono only for code, participant codes, scores and measurements.",
+      "Do keep cards at 14px radius and controls at 6px; reserve pills for badges.",
+      "Do keep interactive targets at least 40px tall on mobile."
+    ],
+    "donts": [
+      "Don't put an uppercase eyebrow above a heading.",
+      "Don't use an editorial serif; the voice is technical, not magazine-like.",
+      "Don't add a second accent hue; amber means unverified, rust means error.",
+      "Don't put shadows on resting cards; the border is the elevation.",
+      "Don't use monospace as decoration."
+    ],
+    "keyCharacteristics": [
+      "Warm paper canvas with ink text and a single sage accent.",
+      "Measurement language: tick marks, mono numbers, confidence against accuracy on the same scale.",
+      "Phone-first, single-column flow that expands to two columns on desktop.",
+      "Borders carry resting elevation; shadows appear only on lift.",
+      "Mono is reserved for code, participant codes, scores and measurements."
+    ],
+    "northStar": "The Calibration Instrument",
+    "overview": "Sage is a research instrument, not a marketing site. The interface reads like a well-made lab tool: warm paper, dark ink, one sage accent, and measurement marks everywhere confidence meets accuracy. Every screen answers \"what did the learner understand, and how sure were they?\" before it answers anything decorative.\n\nDensity is calm and phone-first. One primary action per view, generous line length for reading, and code set apart on a dark ink surface so running the code feels separate from reading about it. The only authored motion is the calibration bars drawing once on landing; everything else is a short state change.",
+    "rules": [
+      {
+        "body": "Sage is the only hue that means \"go\". Amber means \"not yet verified\", rust means \"wrong or lost\". Never add a second decorative accent.",
+        "name": "The One Accent Rule",
+        "section": "colors"
+      },
+      {
+        "body": "Never put an uppercase kicker above a heading. The heading is the entry point.",
+        "name": "The No Eyebrow Rule",
+        "section": "typography"
+      },
+      {
+        "body": "Monospace is reserved for code, participant codes, scores and measurements. Never use it as decoration.",
+        "name": "The Mono As Evidence Rule",
+        "section": "typography"
+      },
+      {
+        "body": "Each view has one primary action. Everything else is secondary or ghost.",
+        "name": "The One Action Rule",
+        "section": "layout"
+      },
+      {
+        "body": "Surfaces are flat at rest. Shadows appear only as a response to state (hover, popover, modal).",
+        "name": "The Flat-By-Default Rule",
+        "section": "elevation"
+      },
+      {
+        "body": "If it is not a badge or a status dot, it is not fully rounded.",
+        "name": "The Pill Reserve Rule",
+        "section": "shapes"
+      }
+    ]
+  },
+  "schemaVersion": 2,
+  "title": "Design System: Sage"
+}
