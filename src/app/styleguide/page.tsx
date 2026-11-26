@@ -1,4 +1,5 @@
-import { Check, X } from "lucide-react";
+import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -23,7 +24,13 @@ import { Input } from "@/components/ui/input";
 import { NavLink } from "@/components/ui/nav-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 import { ConfidenceScaleDemo } from "./styleguide-demos";
@@ -458,11 +465,16 @@ export default function StyleguidePage() {
                 optional
                 hint="Used only for the pilot analysis."
               >
-                <Select id="demo-level" defaultValue="300">
-                  <option value="100">100 level</option>
-                  <option value="200">200 level</option>
-                  <option value="300">300 level</option>
-                  <option value="400">400 level</option>
+                <Select defaultValue="300">
+                  <SelectTrigger id="demo-level" aria-label="Level">
+                    <SelectValue placeholder="Select your level" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="100">100 level</SelectItem>
+                    <SelectItem value="200">200 level</SelectItem>
+                    <SelectItem value="300">300 level</SelectItem>
+                    <SelectItem value="400">400 level</SelectItem>
+                  </SelectContent>
                 </Select>
               </Field>
               <Field
@@ -584,7 +596,8 @@ export default function StyleguidePage() {
               <ul className="mt-3 space-y-2.5">
                 {DOS.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
-                    <Check
+                    <HugeiconsIcon
+                      icon={Tick02Icon}
                       aria-hidden
                       className="mt-0.5 size-4 shrink-0 text-accent"
                     />
@@ -598,7 +611,8 @@ export default function StyleguidePage() {
               <ul className="mt-3 space-y-2.5">
                 {DONTS.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
-                    <X
+                    <HugeiconsIcon
+                      icon={Cancel01Icon}
                       aria-hidden
                       className="mt-0.5 size-4 shrink-0 text-danger"
                     />
