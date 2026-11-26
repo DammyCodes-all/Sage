@@ -24,7 +24,7 @@ Team decisions logged here so they stick:
 ## Waiting on humans (not code)
 
 - [ ] Ethics contact confirmed (notice stays generic with no names until then)
-- [ ] `GEMINI_API_KEY` added, just before Generate work starts
+- [x] `GEMINI_API_KEY` added, just before Generate work starts (`gemini-3.5-flash-lite`, verified cheapest live lite model)
 
 ## 1. Bank seed (do first, unblocks Phase 2)
 
