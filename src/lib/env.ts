@@ -22,21 +22,26 @@ export function getTursoAuthToken(): string | undefined {
  */
 export function getRecoveryPepper(): string {
   const pepper = process.env.RECOVERY_HASH_PEPPER?.trim();
-  if (pepper) return pepper;
 
   if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "RECOVERY_HASH_PEPPER must be set in production. Generate one with: openssl rand -hex 32",
-    );
+    if (!pepper || pepper === "change-me" || pepper.length < 16) {
+      throw new Error(
+        "RECOVERY_HASH_PEPPER must be a unique secret of at least 16 characters in production. Generate one with: openssl rand -hex 32",
+      );
+    }
+
+    return pepper;
   }
 
-  return DEV_RECOVERY_PEPPER;
+  return pepper || DEV_RECOVERY_PEPPER;
 }
 
 export function getGeminiConfig(): { apiKey: string; model: string } {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not set. Add it to .env to generate questions.");
+    throw new Error(
+      "GEMINI_API_KEY is not set. Add it to .env to generate questions.",
+    );
   }
 
   return {
