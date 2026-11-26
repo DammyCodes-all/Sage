@@ -20,8 +20,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Sage — understand code before you trust it",
-    template: "%s · Sage",
+    default: "Sage: understand code before you trust it",
+    template: "%s - Sage",
   },
   description:
     "Sage quizzes you on code an AI gave you, traces what it actually does, and drills the concepts you keep missing.",

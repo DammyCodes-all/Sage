@@ -12,7 +12,7 @@ export default async function ProgressPage() {
 
   return (
     <ComingSoon
-      phase="Phase 4 · Progress"
+      phase="Phase 4: Progress"
       title="Your weak concepts"
       description="Accuracy per concept, your confidence gap over attempts, and the questions you keep missing."
     >
