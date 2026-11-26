@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
-import { requireProfile } from "@/lib/participant";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
+import { getConcept } from "@/lib/concepts";
+import { requireProfile, getCurrentProfile } from "@/lib/participant";
+import { getProgress } from "@/lib/progress";
 
 export const metadata: Metadata = {
   title: "Progress",
@@ -9,21 +14,105 @@ export const metadata: Metadata = {
 
 export default async function ProgressPage() {
   await requireProfile();
+  const profile = await getCurrentProfile();
+  if (!profile) return null;
+
+  const { concepts, trend, totals } = await getProgress(profile.id);
 
   return (
-    <ComingSoon
-      phase="Phase 4: Progress"
-      title="Your weak concepts"
-      description="Accuracy per concept, your confidence gap over attempts, and the questions you keep missing."
-    >
-      <p>
-        Only you can see this page. Every query checks your participant code
-        first.
-      </p>
-      <p>
-        Charts come with Recharts; if time runs short, a plain table ships
-        instead.
-      </p>
-    </ComingSoon>
+    <Container size="measure" className="py-10 sm:py-14">
+      <PageHeader
+        title="Your weak concepts"
+        description="Accuracy per concept and the confidence gap over attempts. Only you can see this page."
+        meta={
+          <Badge tone="accent">
+            {totals.correct} of {totals.answered} correct
+          </Badge>
+        }
+      />
+
+      {totals.answered === 0 ? (
+        <Card className="mt-6 p-5 sm:p-6">
+          <h2 className="text-base font-semibold">No attempts yet</h2>
+          <p className="mt-1 text-small leading-6 text-muted">
+            Run the practice bank or check some pasted code first. Progress
+            appears here after your first answers.
+          </p>
+        </Card>
+      ) : (
+        <>
+          <Card className="mt-6 p-5 sm:p-6">
+            <h2 className="text-base font-semibold">By concept</h2>
+            <p className="mt-1 text-small text-muted">
+              Weakest first. Gap is confidence minus accuracy.
+            </p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[420px] text-small">
+                <thead>
+                  <tr className="border-b border-border text-left font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
+                    <th className="py-2 pr-3">Concept</th>
+                    <th className="py-2 pr-3 text-right">Seen</th>
+                    <th className="py-2 pr-3 text-right">Accuracy</th>
+                    <th className="py-2 text-right">Gap</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {concepts.map((row) => (
+                    <tr key={row.concept} className="border-b border-border/60">
+                      <td className="py-2 pr-3">
+                        {getConcept(row.concept).label}
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono">
+                        {row.seen}
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono">
+                        {row.accuracy}%
+                      </td>
+                      <td className="py-2 text-right font-mono">
+                        {row.gap === null
+                          ? "-"
+                          : `${row.gap > 0 ? "+" : ""}${row.gap}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          <Card className="mt-4 p-5 sm:p-6">
+            <h2 className="text-base font-semibold">Over time</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[420px] text-small">
+                <thead>
+                  <tr className="border-b border-border text-left font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
+                    <th className="py-2 pr-3">Attempt</th>
+                    <th className="py-2 pr-3 text-right">Score</th>
+                    <th className="py-2 text-right">Gap</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trend.map((row, i) => (
+                    <tr key={row.attemptId} className="border-b border-border/60">
+                      <td className="py-2 pr-3 font-mono text-xs">
+                        #{i + 1} {row.mode}
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono">
+                        {row.correct}/{row.answered} ({row.accuracy}%)
+                      </td>
+                      <td className="py-2 text-right font-mono">
+                        {row.gap === null
+                          ? "-"
+                          : `${row.gap > 0 ? "+" : ""}${row.gap}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
+      )}
+    </Container>
   );
 }
