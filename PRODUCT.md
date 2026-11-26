@@ -40,8 +40,9 @@ That mechanism — executed correctness plus a per-question confidence rating �
 - Every question carries one concept tag from the fixed list in `src/lib/concepts.ts`: loops, conditionals, boundary, initialization, recursion, strings, lists and arrays, dictionaries and objects, functions, scope.
 - Identity is a generated participant code in a cookie plus a recovery code. No names, emails, matric numbers or passwords are stored.
 - Storage is SQLite through Drizzle: a local file in development, Turso in production.
-- The practice bank currently contains three verified placeholder items. The ten research items from Appendix A and the JavaScript set are still outstanding.
-- The exact four AI-use options and the approved ethics contact are still outstanding.
+- The practice bank currently contains three verified placeholder items. The ten research items from Appendix A (paper PDF in Downloads, pp. 29–38) are ready to seed; no JavaScript bank set is needed — bank is Python-only by team decision.
+- AI-use options match the baseline questionnaire exactly: Rarely (a few times a semester), Sometimes (about once or twice a month), Often (about once or twice a week), Very often (almost every time I code).
+- Ethics contact is Dr. K.A. Sotonwa (CSC 333 supervisor), Department of Computer Science, LASU. No formal ethics approval reference in the paper (§3.7); add it if obtained.
 - The lecturer side is out of scope and must not be started without explicit approval.
 
 ## Brand Commitments

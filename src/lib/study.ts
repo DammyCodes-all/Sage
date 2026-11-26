@@ -1,16 +1,24 @@
 /**
  * Research-instrument constants.
  *
- * TODO(research team): confirm the exact four AI-use options and the level
- * wording against the questionnaire used in the baseline study. The ids are
- * stored in the database, so any change needs a small data migration.
+ * AI-use options match the baseline questionnaire (Google Form Build Guide
+ * §2.5 / paper Appendix B Part C) exactly. The ids are stored in the
+ * database, so any change needs a small data migration.
  */
 
 export const AI_USE_OPTIONS = [
-  { id: "never", label: "Never" },
-  { id: "rarely", label: "Rarely" },
-  { id: "sometimes", label: "Sometimes" },
-  { id: "often", label: "Often" },
+  { id: "rarely", label: "Rarely", description: "A few times a semester" },
+  {
+    id: "sometimes",
+    label: "Sometimes",
+    description: "About once or twice a month",
+  },
+  { id: "often", label: "Often", description: "About once or twice a week" },
+  {
+    id: "very_often",
+    label: "Very often",
+    description: "Almost every time I code",
+  },
 ] as const;
 
 export type AiUseFrequency = (typeof AI_USE_OPTIONS)[number]["id"];
