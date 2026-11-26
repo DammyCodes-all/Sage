@@ -10,10 +10,12 @@ import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { getConcept } from "@/lib/concepts";
 import { db } from "@/lib/db";
-import { attempts, responses } from "@/lib/db/schema";
+import { attempts, questions, responses } from "@/lib/db/schema";
 import { requireProfile } from "@/lib/participant";
 import { getAttemptQuestions, getOwnedAttempt } from "@/lib/quiz";
 import { cn } from "@/lib/cn";
+
+import { TraceSection } from "./trace-section";
 
 export const metadata: Metadata = {
   title: "Results",
@@ -66,6 +68,11 @@ export default async function ResultsPage({
         .map((item) => item.concept),
     ),
   ];
+
+  const traceRow = await db.query.questions.findFirst({
+    where: eq(questions.id, items[0].id),
+  });
+  const traceSnippetId = traceRow?.snippetId ?? attempt.snippetId ?? "";
 
   return (
     <Container size="measure" className="py-10 sm:py-14">
@@ -166,6 +173,12 @@ export default async function ResultsPage({
           View progress
         </ButtonLink>
       </div>
+
+      <TraceSection
+        snippetId={traceSnippetId}
+        code={items[0].code}
+        language={items[0].language}
+      />
     </Container>
   );
 }
