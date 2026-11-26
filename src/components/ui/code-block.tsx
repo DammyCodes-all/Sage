@@ -53,7 +53,7 @@ export function CodeBlock({
         className,
       )}
     >
-      <div className="flex items-center gap-2.5 px-4 py-2">
+      <div className="flex items-center gap-2.5 border-b border-white/10 px-3 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {filename ? (
             <>
@@ -82,7 +82,7 @@ export function CodeBlock({
           aria-label={label ? `${label} code` : "Code"}
           tabIndex={0}
           className={cn(
-            "pierre-code overflow-x-auto px-4 pt-1 pb-4 font-mono text-code-size outline-none",
+            "pierre-code overflow-x-auto px-3 pt-2 pb-4 font-mono text-code-size outline-none",
             "focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-white/25",
             lineNumbers && "with-line-numbers",
           )}
@@ -91,7 +91,7 @@ export function CodeBlock({
       ) : (
         <pre
           tabIndex={0}
-          className="overflow-x-auto px-4 pt-1 pb-4 font-mono text-code-size text-[#fafafa] outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-white/25"
+          className="overflow-x-auto px-3 pt-2 pb-4 font-mono text-code-size text-[#fafafa] outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-white/25"
         >
           <code>
             {lineNumbers ? (
@@ -99,11 +99,11 @@ export function CodeBlock({
                 {lines.map((line, index) => (
                   <span
                     key={index}
-                    className="grid grid-cols-[1.25rem_1fr] gap-2 whitespace-pre"
+                    className="grid grid-cols-[1.1rem_1fr] gap-1.5 whitespace-pre"
                   >
                     <span
                       aria-hidden
-                      className="text-right text-[#737373] select-none"
+                      className="text-left text-[#737373] select-none"
                     >
                       {index + 1}
                     </span>

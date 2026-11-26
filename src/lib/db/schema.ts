@@ -130,6 +130,27 @@ export const responses = sqliteTable(
   ],
 );
 
+/**
+ * Snapshot of the question set for attempts that span snippets.
+ * Drill builds a set from weak concepts at creation time; the rows fix
+ * that set so a reload shows the same questions even as new misses land.
+ */
+export const attemptQuestions = sqliteTable(
+  "attempt_questions",
+  {
+    attemptId: text("attempt_id")
+      .notNull()
+      .references(() => attempts.id, { onDelete: "cascade" }),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (table) => [
+    index("attempt_questions_attempt_idx").on(table.attemptId, table.position),
+  ],
+);
+
 export const profilesRelations = relations(profiles, ({ many }) => ({
   snippets: many(snippets),
   attempts: many(attempts),
@@ -162,6 +183,7 @@ export const attemptsRelations = relations(attempts, ({ one, many }) => ({
     references: [snippets.id],
   }),
   responses: many(responses),
+  items: many(attemptQuestions),
 }));
 
 export const responsesRelations = relations(responses, ({ one }) => ({
