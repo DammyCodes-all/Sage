@@ -1,6 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
+import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -17,17 +18,17 @@ type RadioCardGroupProps = {
   options: readonly RadioCardOption[];
   value: string;
   onChange: (value: string) => void;
-  columns?: 2 | 3 | 4;
   disabled?: boolean;
   className?: string;
-};
+} & Pick<
+  ComponentProps<typeof RadioGroupPrimitive.Root>,
+  "aria-describedby" | "aria-invalid"
+>;
 
-const COLUMN_CLASSES = {
-  2: "grid-cols-1 sm:grid-cols-2",
-  3: "grid-cols-2 sm:grid-cols-3",
-  4: "grid-cols-2 sm:grid-cols-4",
-} as const;
-
+/**
+ * Single-select as full-width rows. One option per row, label plus an
+ * explanation, at least 56px tall, so ordinal answers scan fast on a phone.
+ */
 export function RadioCardGroup({
   name,
   legend,
@@ -35,56 +36,82 @@ export function RadioCardGroup({
   options,
   value,
   onChange,
-  columns = 4,
   disabled = false,
   className,
+  ...props
 }: RadioCardGroupProps) {
   return (
-    <fieldset className={cn("min-w-0", className)} disabled={disabled}>
-      <legend className="text-base font-semibold">{legend}</legend>
+    <div className={cn("min-w-0", className)}>
+      <p className="text-base font-semibold" id={`${name}-legend`}>
+        {legend}
+      </p>
       {description ? (
         <p className="mt-1 text-sm text-muted">{description}</p>
       ) : null}
-      <div className={cn("mt-3 grid gap-2", COLUMN_CLASSES[columns])}>
+      <RadioGroupPrimitive.Root
+        name={name}
+        value={value}
+        onValueChange={onChange}
+        disabled={disabled}
+        aria-labelledby={`${name}-legend`}
+        orientation="vertical"
+        className="mt-3 grid gap-2"
+        {...props}
+      >
         {options.map((option) => {
           const selected = value === option.id;
 
           return (
-            <label
+            <RadioGroupPrimitive.Item
               key={option.id}
+              value={option.id}
               className={cn(
-                "relative flex cursor-pointer flex-col items-center justify-center rounded-lg border px-3 py-3 text-center transition-colors duration-150 ease-out-quart",
-                "focus-within:ring-[3px] focus-within:ring-accent/25",
+                "group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-left",
+                "transition-[border-color,background-color,box-shadow] duration-150 ease-out-quart",
+                "focus-visible:ring-[3px] focus-visible:ring-accent/30 focus-visible:outline-none",
                 selected
-                  ? "border-accent bg-accent-soft font-medium text-accent"
-                  : "border-border bg-surface text-foreground hover:border-accent/35 hover:bg-surface-muted",
+                  ? "border-accent bg-accent-soft"
+                  : "border-border bg-surface hover:border-accent/40 hover:bg-surface-muted",
                 disabled && "cursor-not-allowed opacity-60",
               )}
             >
-              <input
-                type="radio"
-                name={name}
-                value={option.id}
-                checked={selected}
-                onChange={() => onChange(option.id)}
-                className="sr-only"
-              />
-              {selected ? (
-                <Check
-                  aria-hidden
-                  className="absolute top-2 right-2 size-3.5"
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors duration-150",
+                  selected
+                    ? "border-accent"
+                    : "border-border group-hover:border-accent/50",
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2.5 rounded-full bg-accent transition-transform duration-150 ease-out-quart",
+                    selected ? "scale-100" : "scale-0",
+                  )}
                 />
-              ) : null}
-              <span className="text-sm leading-5">{option.label}</span>
-              {option.description ? (
-                <span className="mt-0.5 text-[11px] leading-4 text-muted">
-                  {option.description}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span
+                  className={cn(
+                    "block text-sm leading-5",
+                    selected
+                      ? "font-semibold text-accent"
+                      : "font-medium text-foreground",
+                  )}
+                >
+                  {option.label}
                 </span>
-              ) : null}
-            </label>
+                {option.description ? (
+                  <span className="mt-0.5 block text-xs leading-4 text-muted">
+                    {option.description}
+                  </span>
+                ) : null}
+              </span>
+            </RadioGroupPrimitive.Item>
           );
         })}
-      </div>
-    </fieldset>
+      </RadioGroupPrimitive.Root>
+    </div>
   );
 }
