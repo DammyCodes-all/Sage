@@ -1,0 +1,106 @@
+import { and, asc, eq } from "drizzle-orm";
+
+import { isConceptId, type ConceptId } from "./concepts";
+import { db } from "./db";
+import { attempts, questions, snippets, type Attempt } from "./db/schema";
+import type { QuestionType } from "./languages";
+
+export type QuizQuestion = {
+  id: string;
+  concept: ConceptId;
+  type: QuestionType;
+  prompt: string;
+  options: string[];
+  code: string;
+  language: string;
+};
+
+function toQuizQuestion(row: {
+  id: string;
+  concept: string;
+  type: string;
+  prompt: string;
+  options: unknown;
+  code: string;
+  language: string;
+}): QuizQuestion | null {
+  if (!isConceptId(row.concept)) return null;
+  if (!Array.isArray(row.options) || row.options.length !== 4) return null;
+  if (row.type !== "output" && row.type !== "bug" && row.type !== "explain") {
+    return null;
+  }
+  return {
+    id: row.id,
+    concept: row.concept,
+    type: row.type,
+    prompt: row.prompt,
+    options: row.options as string[],
+    code: row.code,
+    language: row.language,
+  };
+}
+
+/** The full Appendix A bank run, in stable id order. */
+export async function getBankQuestions(): Promise<QuizQuestion[]> {
+  const rows = await db
+    .select({
+      id: questions.id,
+      concept: questions.concept,
+      type: questions.type,
+      prompt: questions.prompt,
+      options: questions.options,
+      code: snippets.code,
+      language: snippets.language,
+    })
+    .from(questions)
+    .innerJoin(snippets, eq(questions.snippetId, snippets.id))
+    .where(eq(snippets.source, "bank"))
+    .orderBy(asc(questions.id));
+
+  return rows.flatMap((row) => {
+    const question = toQuizQuestion(row);
+    return question ? [question] : [];
+  });
+}
+
+export async function getOwnedAttempt(
+  attemptId: string,
+  userId: string,
+): Promise<Attempt | null> {
+  const attempt = await db.query.attempts.findFirst({
+    where: and(eq(attempts.id, attemptId), eq(attempts.userId, userId)),
+  });
+  return attempt ?? null;
+}
+
+/**
+ * Questions in scope for an attempt. A pasted-code attempt covers that
+ * snippet only; a bank run (null snippet) covers the whole bank.
+ */
+export async function getAttemptQuestions(
+  attempt: Attempt,
+): Promise<QuizQuestion[]> {
+  if (attempt.snippetId) {
+    const rows = await db
+      .select({
+        id: questions.id,
+        concept: questions.concept,
+        type: questions.type,
+        prompt: questions.prompt,
+        options: questions.options,
+        code: snippets.code,
+        language: snippets.language,
+      })
+      .from(questions)
+      .innerJoin(snippets, eq(questions.snippetId, snippets.id))
+      .where(eq(questions.snippetId, attempt.snippetId))
+      .orderBy(asc(questions.id));
+
+    return rows.flatMap((row) => {
+      const question = toQuizQuestion(row);
+      return question ? [question] : [];
+    });
+  }
+
+  return getBankQuestions();
+}

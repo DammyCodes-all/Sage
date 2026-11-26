@@ -1,0 +1,182 @@
+[
+  {
+    "id": "bank-python-q01",
+    "language": "python",
+    "code": "def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in \"aeiou\":\n            count += 1\n    return count\n\nprint(count_vowels(\"Programming\"))",
+    "questions": [
+      {
+        "id": "bank-python-q01-q1",
+        "concept": "loops",
+        "type": "output",
+        "prompt": "What does this code print?",
+        "options": ["2", "3", "4", "11"],
+        "correctIndex": 1,
+        "explanation": "The loop checks each lowercase letter in \"programming\". The vowels are o, a and i, so count reaches 3."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q02",
+    "language": "python",
+    "code": "def find_max(numbers):\n    largest = numbers[0]\n    for n in numbers:\n        if n > largest:\n            largest = n\n    return largest",
+    "questions": [
+      {
+        "id": "bank-python-q02-q1",
+        "concept": "loops",
+        "type": "explain",
+        "prompt": "Which description matches what this function does?",
+        "options": [
+          "It returns the largest number in the list.",
+          "It returns the position of the largest number.",
+          "It returns the sum of the numbers.",
+          "It returns the first number in the list."
+        ],
+        "correctIndex": 0,
+        "explanation": "largest starts at the first element and updates whenever a larger element n is found, returning the maximum value at the end."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q03",
+    "language": "python",
+    "code": "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n        return total / len(numbers)",
+    "questions": [
+      {
+        "id": "bank-python-q03-q1",
+        "concept": "functions",
+        "type": "bug",
+        "prompt": "Does this function correctly return the average of the numbers?",
+        "options": [
+          "Yes, it returns the average.",
+          "No, total should start at 1.",
+          "No, the return line is inside the loop, so it stops after the first number.",
+          "No, len() cannot be used on a list."
+        ],
+        "correctIndex": 2,
+        "explanation": "Because return is indented inside the for loop, the function exits on the first iteration. Unindenting return fixes the bug."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q04",
+    "language": "python",
+    "code": "def unique(items):\n    seen = []\n    result = []\n    for x in items:\n        if x not in seen:\n            seen.append(x)\n            result.append(x)\n    return result\n\nprint(unique([3, 1, 3, 2, 1]))",
+    "questions": [
+      {
+        "id": "bank-python-q04-q1",
+        "concept": "lists",
+        "type": "output",
+        "prompt": "What does this code print?",
+        "options": ["[3, 1, 2]", "[1, 2, 3]", "[3, 1, 3, 2, 1]", "[3, 1]"],
+        "correctIndex": 0,
+        "explanation": "3, 1 and 2 are appended on first appearance; the repeated 3 and 1 are skipped, preserving insertion order."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q05",
+    "language": "python",
+    "code": "def sum_alternate(numbers):\n    total = 0\n    for i in range(0, len(numbers), 2):\n        total += numbers[i]\n    return total\n\nprint(sum_alternate([4, 7, 1, 9, 5]))",
+    "questions": [
+      {
+        "id": "bank-python-q05-q1",
+        "concept": "loops",
+        "type": "output",
+        "prompt": "What does this code print?",
+        "options": ["5", "16", "26", "10"],
+        "correctIndex": 3,
+        "explanation": "range(0, 5, 2) yields indices 0, 2 and 4, corresponding to values 4, 1 and 5, which sum to 10."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q06",
+    "language": "python",
+    "code": "def check(s):\n    cleaned = \"\"\n    for ch in s:\n        if ch.isalnum():\n            cleaned += ch.lower()\n    return cleaned == cleaned[::-1]",
+    "questions": [
+      {
+        "id": "bank-python-q06-q1",
+        "concept": "strings",
+        "type": "explain",
+        "prompt": "Which description matches what this function does?",
+        "options": [
+          "It checks whether the text contains only letters.",
+          "It checks whether the text reads the same backwards, ignoring spaces, punctuation and letter case.",
+          "It reverses the text and returns it.",
+          "It checks whether the text is all lowercase."
+        ],
+        "correctIndex": 1,
+        "explanation": "The loop strips non-alphanumeric characters, converts letters to lowercase, then checks whether cleaned equals its reverse."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q07",
+    "language": "python",
+    "code": "def second_largest(numbers):\n    largest = max(numbers)\n    second = 0\n    for n in numbers:\n        if n != largest and n > second:\n            second = n\n    return second",
+    "questions": [
+      {
+        "id": "bank-python-q07-q1",
+        "concept": "initialization",
+        "type": "bug",
+        "prompt": "This function sometimes returns the wrong answer. Which input makes it fail?",
+        "options": ["[4, 9, 2]", "[7, 5, 3]", "[1, 2]", "[-5, -2, -9]"],
+        "correctIndex": 3,
+        "explanation": "Because second starts at 0, negative numbers never exceed it, so the function wrongly returns 0 instead of -5."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q08",
+    "language": "python",
+    "code": "def word_counts(sentence):\n    counts = {}\n    for word in sentence.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n\nresult = word_counts(\"the cat and the hat and the bat\")\nprint(result[\"the\"] + result[\"bat\"])",
+    "questions": [
+      {
+        "id": "bank-python-q08-q1",
+        "concept": "objects",
+        "type": "output",
+        "prompt": "What does this code print?",
+        "options": ["3", "5", "4", "8"],
+        "correctIndex": 2,
+        "explanation": "\"the\" occurs 3 times and \"bat\" occurs once, so the expression evaluates to 3 + 1 = 4."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q09",
+    "language": "python",
+    "code": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+    "questions": [
+      {
+        "id": "bank-python-q09-q1",
+        "concept": "boundary",
+        "type": "bug",
+        "prompt": "This function should return the position of target in a sorted list, or -1 if it is not there. Which call returns the wrong answer?",
+        "options": [
+          "binary_search([1, 3, 5, 7, 9], 5)",
+          "binary_search([1, 3, 5, 7, 9], 1)",
+          "binary_search([1, 3, 5, 7, 9], 4)",
+          "binary_search([1, 3, 5, 7, 9], 9)"
+        ],
+        "correctIndex": 3,
+        "explanation": "Using while low < high ends the loop as soon as low equals high, so the last remaining index is never checked. Using low <= high fixes it."
+      }
+    ]
+  },
+  {
+    "id": "bank-python-q10",
+    "language": "python",
+    "code": "def fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(6))",
+    "questions": [
+      {
+        "id": "bank-python-q10-q1",
+        "concept": "recursion",
+        "type": "output",
+        "prompt": "What does this code print?",
+        "options": ["8", "13", "6", "5"],
+        "correctIndex": 0,
+        "explanation": "With fib(0) = 0 and fib(1) = 1, the sequence gives fib(2) = 1, fib(3) = 2, fib(4) = 3, fib(5) = 5 and fib(6) = 8."
+      }
+    ]
+  }
+]
