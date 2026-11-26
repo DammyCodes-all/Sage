@@ -1,64 +1,51 @@
 import Link from "next/link";
 
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Logo } from "@/components/ui/logo";
+import { SiteNav } from "@/components/site-nav";
 import { getCurrentProfile } from "@/lib/participant";
-
-const NAV_LINKS = [
-  { href: "/practice", label: "Practice" },
-  { href: "/paste", label: "Check" },
-  { href: "/drill", label: "Drill" },
-  { href: "/progress", label: "Progress" },
-] as const;
 
 export async function SiteHeader() {
   const profile = await getCurrentProfile();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-base font-semibold tracking-tight"
-        >
-          <span
-            aria-hidden
-            className="grid size-7 place-items-center rounded-full bg-accent text-[13px] font-bold text-accent-contrast"
-          >
-            S
-          </span>
-          Sage
-        </Link>
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+      <Container className="flex h-14 items-center justify-between gap-4">
+        <Logo />
 
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        <div className="hidden md:flex">{profile ? <SiteNav /> : null}</div>
+
+        <div className="flex items-center gap-2">
           {profile ? (
-            <>
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <span className="hidden rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground sm:inline-flex">
-                {profile.participantCode}
-              </span>
-            </>
+            <Badge
+              tone="neutral"
+              className="max-w-[10.5rem] truncate font-mono text-[10px] tracking-[0.02em]"
+            >
+              {profile.participantCode}
+            </Badge>
           ) : (
             <>
               <Link
                 href="/restore"
-                className="transition-colors hover:text-foreground"
+                className="inline-flex h-11 items-center text-sm font-medium text-muted transition-colors hover:text-foreground"
               >
                 Restore
               </Link>
-              <Link href="/consent" className="btn btn-primary btn-sm">
-                Get started
-              </Link>
+              <ButtonLink href="/consent">Get started</ButtonLink>
             </>
           )}
-        </nav>
-      </div>
+        </div>
+      </Container>
+
+      {profile ? (
+        <div className="border-t border-border md:hidden">
+          <Container className="overflow-x-auto py-1.5">
+            <SiteNav />
+          </Container>
+        </div>
+      ) : null}
     </header>
   );
 }
