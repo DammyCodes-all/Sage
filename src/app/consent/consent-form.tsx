@@ -1,5 +1,7 @@
 "use client";
 
+import { Download01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -18,7 +20,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioCardGroup } from "@/components/ui/radio-card-group";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AI_USE_OPTIONS,
   LEVEL_OPTIONS,
@@ -40,14 +48,28 @@ export function ConsentForm() {
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [levelError, setLevelError] = useState<string | null>(null);
+  const [courseError, setCourseError] = useState<string | null>(null);
   const [result, setResult] = useState<ConsentResult | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setLevelError(null);
+    setCourseError(null);
 
     if (!aiUseFrequency) {
       setError("Choose how often you use AI assistants when you code.");
+      return;
+    }
+
+    if (!level) {
+      setLevelError("Select your level.");
+      return;
+    }
+
+    if (course.trim().length === 0) {
+      setCourseError("Enter your course of study.");
       return;
     }
 
@@ -67,8 +89,8 @@ export function ConsentForm() {
         body: JSON.stringify({
           consent: true,
           aiUseFrequency,
-          level: level || undefined,
-          course: course.trim() || undefined,
+          level,
+          course: course.trim(),
         }),
       });
 
@@ -100,65 +122,90 @@ export function ConsentForm() {
     <form onSubmit={handleSubmit} noValidate>
       <Card className="mt-6">
         <CardHeader>
-          <CardTitle>Tell us about your AI use</CardTitle>
+          <CardTitle>About you</CardTitle>
           <CardDescription>
-            This is the same self-reported question used in the baseline study.
-            It is stored with your participant code only.
+            Background for the pilot analysis. Stored with your participant code
+            only.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <RadioCardGroup
-            name="aiUseFrequency"
-            legend="How often do you use AI assistants when you code?"
-            description="ChatGPT, Copilot, Gemini and similar tools."
-            options={AI_USE_OPTIONS}
-            value={aiUseFrequency}
-            onChange={(value) => setAiUseFrequency(value as AiUseFrequency)}
-            columns={4}
-          />
-
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="level" label="Level" optional>
+            <Field id="level" label="Level" error={levelError ?? undefined}>
               <Select
-                id="level"
                 value={level}
-                onChange={(event) => setLevel(event.target.value as Level | "")}
+                onValueChange={(value) => {
+                  setLevel(value as Level);
+                  setLevelError(null);
+                }}
               >
-                <option value="">Select your level</option>
-                {LEVEL_OPTIONS.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
+                <SelectTrigger
+                  id="level"
+                  aria-label="Level"
+                  invalid={levelError !== null}
+                  aria-describedby={levelError ? "level-error" : undefined}
+                >
+                  <SelectValue placeholder="Select your level" />
+                </SelectTrigger>
+                <SelectContent>
+                  {LEVEL_OPTIONS.map((option) => (
+                    <SelectItem key={option.id} value={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
 
             <Field
               id="course"
               label="Course of study"
-              optional
-              hint="Up to 80 characters."
+              error={courseError ?? undefined}
+              hint={
+                courseError
+                  ? undefined
+                  : course.length >= 60
+                    ? `${course.length} of 80 characters`
+                    : undefined
+              }
             >
               <Input
                 id="course"
                 type="text"
                 value={course}
-                onChange={(event) => setCourse(event.target.value)}
+                onChange={(event) => {
+                  setCourse(event.target.value);
+                  setCourseError(null);
+                }}
                 maxLength={80}
                 placeholder="e.g. Computer Science"
+                aria-invalid={courseError !== null || undefined}
                 aria-describedby={fieldDescribedBy("course", {
-                  hint: "Up to 80 characters.",
+                  hint:
+                    course.length >= 60
+                      ? `${course.length} of 80 characters`
+                      : undefined,
+                  error: courseError ?? undefined,
                 })}
               />
             </Field>
           </div>
 
+          <RadioCardGroup
+            name="aiUseFrequency"
+            legend="How often do you use AI assistants when you code?"
+            description="ChatGPT, Copilot, Gemini and similar tools. The same question used in the baseline study."
+            options={AI_USE_OPTIONS}
+            value={aiUseFrequency}
+            onChange={(value) => setAiUseFrequency(value as AiUseFrequency)}
+          />
+
           <div className="rounded-lg border border-border bg-surface-muted p-4">
             <label className="flex cursor-pointer items-start gap-3 text-sm leading-6">
               <Checkbox
                 checked={agreed}
-                onChange={(event) => setAgreed(event.target.checked)}
+                onCheckedChange={(value) => setAgreed(value === true)}
+                className="mt-1"
               />
               <span>
                 I have read the study notice and I agree to take part. I
@@ -192,11 +239,33 @@ export function ConsentForm() {
 
 function RecoveryCodePanel({ result }: { result: ConsentResult }) {
   const router = useRouter();
-  const [savedConfirmed, setSavedConfirmed] = useState(false);
 
   function continueToApp() {
     router.push("/");
     router.refresh();
+  }
+
+  function downloadCodes() {
+    const text = [
+      "Sage recovery codes",
+      "Keep this file somewhere safe.",
+      "",
+      `Participant code: ${result.participantCode}`,
+      `Recovery code: ${result.recoveryCode}`,
+      "",
+      "The recovery code is the only way to get your history back if you",
+      "clear your browser data or use another device. Enter it on the",
+      "Restore page.",
+    ].join("\n");
+
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sage-recovery-code.txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -237,27 +306,31 @@ function RecoveryCodePanel({ result }: { result: ConsentResult }) {
           tone="danger"
           title="If you lose this code, your history cannot be recovered."
         >
-          Write it down or save it in a password manager.
+          Copy it, or download it as a file and keep it somewhere safe.
         </Alert>
 
-        <div className="rounded-lg border border-border bg-surface-muted p-4">
-          <label className="flex cursor-pointer items-start gap-3 text-sm leading-6">
-            <Checkbox
-              checked={savedConfirmed}
-              onChange={(event) => setSavedConfirmed(event.target.checked)}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            type="button"
+            onClick={continueToApp}
+            className="w-full sm:w-auto"
+          >
+            Continue to Sage
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={downloadCodes}
+            className="w-full sm:w-auto"
+          >
+            <HugeiconsIcon
+              icon={Download01Icon}
+              aria-hidden
+              className="size-4"
             />
-            <span>I have saved my recovery code somewhere safe.</span>
-          </label>
+            Download codes
+          </Button>
         </div>
-
-        <Button
-          type="button"
-          disabled={!savedConfirmed}
-          onClick={continueToApp}
-          className="w-full sm:w-auto"
-        >
-          Continue to Sage
-        </Button>
       </CardContent>
     </Card>
   );
