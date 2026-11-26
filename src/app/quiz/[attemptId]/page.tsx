@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
+import { highlightCodeToHtml } from "@/lib/code-highlight";
 import { db } from "@/lib/db";
 import { responses } from "@/lib/db/schema";
 import { requireProfile } from "@/lib/participant";
@@ -53,6 +54,13 @@ export default async function QuizPage({
     redirect(`/results/${attempt.id}`);
   }
 
+  const codeHtml: Record<string, string> = {};
+  await Promise.all(
+    items.map(async (item) => {
+      codeHtml[item.id] = await highlightCodeToHtml(item.code, item.language);
+    }),
+  );
+
   return (
     <Container size="measure" className="py-10 sm:py-14">
       <PageHeader
@@ -60,7 +68,12 @@ export default async function QuizPage({
         description="Answer, then rate how sure you are before each reveal."
       />
       <div className="mt-8">
-        <QuizRunner attemptId={attempt.id} items={items} initial={initial} />
+        <QuizRunner
+          attemptId={attempt.id}
+          items={items}
+          initial={initial}
+          codeHtml={codeHtml}
+        />
       </div>
     </Container>
   );

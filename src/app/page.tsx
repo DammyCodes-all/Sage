@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
+import { highlightCodeToHtml } from "@/lib/code-highlight";
 import { getCurrentProfile } from "@/lib/participant";
 
 const HERO_CODE = `def total(scores):
@@ -77,6 +78,7 @@ const PIPELINE = [
 
 export default async function HomePage() {
   const profile = await getCurrentProfile();
+  const heroHtml = await highlightCodeToHtml(HERO_CODE, "python");
 
   return (
     <>
@@ -134,9 +136,10 @@ export default async function HomePage() {
           <Card className="overflow-hidden">
             <CodeBlock
               code={HERO_CODE}
+              html={heroHtml}
               language="python"
               lineNumbers
-              className="rounded-none border-0 border-b border-border/70"
+              className="rounded-none border-0 border-b border-white/10"
               headerAction={
                 <Badge tone="accent" dot>
                   Verified

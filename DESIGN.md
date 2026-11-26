@@ -223,7 +223,12 @@ Controls are slightly rounded (6px); cards are soft rectangles (14px); pills are
 
 ### Code Block
 
-A dark ink slab (14px radius) for code only. The header names the language and carries the verification badge; the body is JetBrains Mono at 13px with muted line numbers. Copy lives in the header.
+Pierre Dark syntax highlighting (via Shiki) on an elevated editor slab that
+stays dark in both colour schemes. The header carries mac dots, the language
+label and filename, plus the verification badge; copy lives in the header.
+The body is JetBrains Mono at 13px with muted line numbers. Highlighting is
+computed server-side and passed in as HTML so quiz questions render without
+shipping a highlighter to the browser.
 
 ### Calibration Bar
 

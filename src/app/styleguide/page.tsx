@@ -34,6 +34,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 import { ConfidenceScaleDemo } from "./styleguide-demos";
+import { highlightCodeToHtml } from "@/lib/code-highlight";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -226,10 +227,18 @@ function Demo({
   );
 }
 
-export default function StyleguidePage() {
+const STYLEGUIDE_CODE = `def total(scores):
+    result = -1
+    for score in scores:
+        result += score
+    return result`;
+
+export default async function StyleguidePage() {
   if (process.env.NODE_ENV === "production") {
     notFound();
   }
+
+  const styleguideHtml = await highlightCodeToHtml(STYLEGUIDE_CODE, "python");
 
   return (
     <>
@@ -523,15 +532,12 @@ export default function StyleguidePage() {
 
           <Demo
             title="Code block"
-            description="A dark ink surface for code only. Language and verification state live in the header."
+            description="Pierre Dark highlighting on an elevated editor slab. Language and verification state live in the header."
           >
             <CodeBlock
               className="max-w-xl"
-              code={`def total(scores):
-    result = -1
-    for score in scores:
-        result += score
-    return result`}
+              code={STYLEGUIDE_CODE}
+              html={styleguideHtml}
               language="python"
               lineNumbers
               headerAction={
