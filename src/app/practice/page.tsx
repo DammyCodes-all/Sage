@@ -12,7 +12,7 @@ export default async function PracticePage() {
 
   return (
     <ComingSoon
-      phase="Phase 1 · Quiz core"
+      phase="Phase 1: Quiz core"
       title="The practice bank"
       description="One question at a time, a certainty rating before every reveal, then a score and confidence gap at the end."
     >

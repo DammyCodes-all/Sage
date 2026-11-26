@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="flex items-center gap-2.5">
           <LogoMark className="size-6 rounded-md" />
           <p className="text-xs leading-5 text-muted">
-            Sage — a CSC 333 research prototype, LASU.
+            Sage, a CSC 333 research prototype, LASU.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
