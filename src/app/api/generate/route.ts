@@ -29,6 +29,7 @@ export type GeneratedQuestion = {
   proposedCorrect: number;
   explanation: string;
   stdin: string;
+  harness: string;
   claimedStdout: string;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
@@ -52,6 +53,7 @@ function toGenerated(row: {
     proposedCorrect: row.correctIndex,
     explanation: row.explanation,
     stdin: "",
+    harness: "",
     claimedStdout: "",
     fixedCode: null,
     claimedFixedStdout: null,
@@ -213,6 +215,7 @@ export async function POST(request: Request) {
     generated.push({
       ...toGenerated(row),
       stdin: q.stdin,
+      harness: q.harness,
       claimedStdout: q.claimed_stdout,
       fixedCode: q.fixed_code ?? null,
       claimedFixedStdout: q.claimed_fixed_stdout ?? null,

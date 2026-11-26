@@ -10,6 +10,7 @@ import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { RadioCardGroup } from "@/components/ui/radio-card-group";
 import { Textarea } from "@/components/ui/textarea";
 import { LANGUAGES, type Language } from "@/lib/languages";
+import { ensureJS, verifyJSQuestion } from "@/lib/js-runner";
 import { ensurePython, verifyQuestion } from "@/lib/python-runner";
 
 const MAX_LINES = 60;
@@ -23,6 +24,7 @@ type GeneratedQuestion = {
   proposedCorrect: number;
   explanation: string;
   stdin: string;
+  harness: string;
   claimedStdout: string;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
@@ -33,6 +35,7 @@ type Stage =
   | "idle"
   | "generating"
   | "loading-python"
+  | "loading-js"
   | "verifying"
   | "confirming"
   | "starting";
@@ -40,6 +43,7 @@ type Stage =
 const STAGE_LABEL: Record<Exclude<Stage, "idle">, string> = {
   generating: "Asking the model for questions…",
   "loading-python": "Loading Python (once per visit)…",
+  "loading-js": "Starting the JavaScript runner…",
   verifying: "Running the code to check every answer…",
   confirming: "Saving the verified questions…",
   starting: "Starting your quiz…",
@@ -105,20 +109,59 @@ export function PasteForm() {
         );
       }
 
-      // Verified cache, or a language without a runner: no run needed.
-      if (data.cached || language !== "python") {
+      // Verified cache needs no run. Other has no runner, so its
+      // questions stay unverified and are labelled in the quiz.
+      if (data.cached || language === "other") {
         setStage("starting");
         await startAttempt(data.snippetId);
         return;
       }
 
-      setStage("loading-python");
-      await ensurePython();
+      if (language === "python") {
+        setStage("loading-python");
+        await ensurePython();
+
+        setStage("verifying");
+        const kept: { questionId: string; correctIndex: number }[] = [];
+        for (const question of data.questions) {
+          const verdict = await verifyQuestion({ ...question, code });
+          if (verdict.keep) {
+            kept.push({
+              questionId: question.id,
+              correctIndex: verdict.correctIndex,
+            });
+          }
+        }
+
+        if (kept.length === 0) {
+          throw new Error(
+            "Nothing the model wrote survived execution. The practice bank is the safer path.",
+            { cause: "bank-fallback" },
+          );
+        }
+
+        setStage("confirming");
+        const confirm = await fetch("/api/generate/confirm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ snippetId: data.snippetId, kept }),
+        });
+        if (!confirm.ok) {
+          throw new Error("Could not save the verified questions.");
+        }
+
+        setStage("starting");
+        await startAttempt(data.snippetId);
+        return;
+      }
+
+      setStage("loading-js");
+      await ensureJS();
 
       setStage("verifying");
       const kept: { questionId: string; correctIndex: number }[] = [];
       for (const question of data.questions) {
-        const verdict = await verifyQuestion({ ...question, code });
+        const verdict = await verifyJSQuestion({ ...question, code, language });
         if (verdict.keep) {
           kept.push({
             questionId: question.id,
@@ -224,8 +267,9 @@ export function PasteForm() {
                 : "Check this code"}
             </Button>
             <p className="mt-2 text-xs text-muted">
-              Python answers are verified by running the code. Other languages
-              are accepted and marked unverified. Trace mode lands next.
+              Python and JavaScript answers are verified by running the code.
+              Other languages are accepted and marked unverified. Trace mode
+              lands next.
             </p>
           </div>
         </CardContent>
