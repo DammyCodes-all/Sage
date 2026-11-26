@@ -2,7 +2,7 @@ import type { ConceptId } from "@/lib/concepts";
 import type { Language, QuestionType } from "@/lib/languages";
 
 /**
- * PLACEHOLDER BANK — replace with the ten research items from Appendix A
+ * PLACEHOLDER BANK: replace with the ten research items from Appendix A
  * before the pilot. These three items exist to lock the shape of the seed
  * file and cover the study's weakest concepts (boundary, initialization,
  * recursion). Every answer here has been checked by running the code.
@@ -91,7 +91,7 @@ print(total([10, 20, 30]))`,
         options: ["59", "60", "61", "0"],
         correctIndex: 0,
         explanation:
-          "The accumulator starts at -1, not 0. Adding 10, 20 and 30 gives 60, so the final result is 59 — every answer is one too low.",
+          "The accumulator starts at -1, not 0. Adding 10, 20 and 30 gives 60, so the final result is 59. Every answer is one too low.",
       },
       {
         id: "bank-python-negative-total-q2",

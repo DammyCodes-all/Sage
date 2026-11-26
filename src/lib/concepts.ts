@@ -1,7 +1,7 @@
 /**
  * The single, shared concept list.
  *
- * Every question — generated, banked or drilled — is tagged with one of these
+ * Every question (generated, banked or drilled) is tagged with one of these
  * ids so that progress and weak-concept counts stay comparable across
  * languages. Keep this list fixed; add a concept only by agreement, because
  * stored responses reference these ids.

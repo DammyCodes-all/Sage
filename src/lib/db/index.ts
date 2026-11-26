@@ -9,7 +9,7 @@ import * as schema from "./schema";
 
 /**
  * One client for the whole process. The same code points at a local SQLite
- * file in development and at Turso in production — only DATABASE_URL and
+ * file in development and at Turso in production: only DATABASE_URL and
  * TURSO_AUTH_TOKEN change.
  */
 function ensureLocalDirectory(url: string): void {
