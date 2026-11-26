@@ -1,0 +1,67 @@
+import { eq } from "drizzle-orm";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+
+import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
+import { db } from "@/lib/db";
+import { responses } from "@/lib/db/schema";
+import { requireProfile } from "@/lib/participant";
+import {
+  getAttemptQuestions,
+  getOwnedAttempt,
+  type QuizQuestion,
+} from "@/lib/quiz";
+
+import { QuizRunner, type AnsweredState } from "./quiz-runner";
+
+export const metadata: Metadata = {
+  title: "Quiz",
+};
+
+export default async function QuizPage({
+  params,
+}: {
+  params: Promise<{ attemptId: string }>;
+}) {
+  const { attemptId } = await params;
+  const profile = await requireProfile();
+  const attempt = await getOwnedAttempt(attemptId, profile.id);
+
+  if (!attempt) notFound();
+
+  const items: QuizQuestion[] = await getAttemptQuestions(attempt);
+  if (items.length === 0) notFound();
+
+  const saved = await db.query.responses.findMany({
+    where: eq(responses.attemptId, attempt.id),
+    with: { question: true },
+  });
+
+  const initial: Record<string, AnsweredState> = {};
+  for (const row of saved) {
+    initial[row.questionId] = {
+      chosenIndex: row.chosenIndex,
+      certainty: row.certainty,
+      isCorrect: row.isCorrect,
+      correctIndex: row.question.correctIndex,
+      explanation: row.question.explanation,
+    };
+  }
+
+  if (saved.length >= items.length) {
+    redirect(`/results/${attempt.id}`);
+  }
+
+  return (
+    <Container size="measure" className="py-10 sm:py-14">
+      <PageHeader
+        title="Check your understanding"
+        description="Answer, then rate how sure you are before each reveal."
+      />
+      <div className="mt-8">
+        <QuizRunner attemptId={attempt.id} items={items} initial={initial} />
+      </div>
+    </Container>
+  );
+}

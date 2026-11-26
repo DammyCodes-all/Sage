@@ -1,5 +1,6 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Loading02Icon } from "@hugeicons/core-free-icons";
 import { cva, type VariantProps } from "class-variance-authority";
-import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
@@ -61,7 +62,11 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <LoaderCircle aria-hidden className="size-4 animate-spin" />
+        <HugeiconsIcon
+          icon={Loading02Icon}
+          aria-hidden
+          className="size-4 animate-spin"
+        />
       ) : null}
       {children}
     </button>
