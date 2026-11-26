@@ -3,6 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
 type RestoreResponse = {
   participantCode?: string;
   error?: string;
@@ -54,43 +60,47 @@ export function RestoreForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card mt-6 p-5 sm:p-7">
-      <label htmlFor="recoveryCode" className="field-label">
-        Recovery code
-      </label>
-      <input
-        id="recoveryCode"
-        type="text"
-        value={recoveryCode}
-        onChange={(event) => setRecoveryCode(event.target.value.toUpperCase())}
-        placeholder="ABCD-EFGH-JKLM-NPQR"
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck={false}
-        maxLength={32}
-        className="input font-mono tracking-wider"
-      />
-      <p className="mt-2 text-xs text-muted">
-        Dashes and capitals do not matter. The code was shown once when you
-        started.
-      </p>
-
-      {error ? (
-        <p
-          role="alert"
-          className="mt-5 rounded-xl border border-danger/40 bg-danger-soft px-4 py-3 text-sm text-danger"
+    <form onSubmit={handleSubmit} noValidate>
+      <Card className="mt-6 p-5 sm:p-6">
+        <Field
+          id="recoveryCode"
+          label="Recovery code"
+          hint="Dashes and capitals do not matter. The code was shown once when you started."
         >
-          {error}
-        </p>
-      ) : null}
+          <Input
+            id="recoveryCode"
+            type="text"
+            value={recoveryCode}
+            onChange={(event) =>
+              setRecoveryCode(event.target.value.toUpperCase())
+            }
+            placeholder="ABCD-EFGH-JKLM-NPQR"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={32}
+            aria-invalid={Boolean(error)}
+            aria-describedby={
+              error ? "recoveryCode-error" : "recoveryCode-hint"
+            }
+            className="font-mono tracking-wider"
+          />
+        </Field>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="btn btn-primary mt-5 w-full sm:w-auto"
-      >
-        {submitting ? "Restoring…" : "Restore my history"}
-      </button>
+        {error ? (
+          <Alert tone="danger" className="mt-5">
+            {error}
+          </Alert>
+        ) : null}
+
+        <Button
+          type="submit"
+          loading={submitting}
+          className="mt-5 w-full sm:w-auto"
+        >
+          {submitting ? "Restoring…" : "Restore my history"}
+        </Button>
+      </Card>
     </form>
   );
 }
