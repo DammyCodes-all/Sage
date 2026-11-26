@@ -11,12 +11,14 @@ export default async function PastePage() {
   await requireProfile();
 
   return (
-    <ComingSoon phase="Phase 2 · Generate" title="Paste code and check it">
+    <ComingSoon
+      phase="Phase 2 · Generate"
+      title="Paste code and check it"
+      description="Pick Python, JavaScript/TypeScript or Other, paste up to about 60 lines, and choose Check or Trace."
+    >
       <p>
-        Pick Python, JavaScript/TypeScript or Other, paste up to about 60 lines,
-        and choose Check or Trace. Python and JavaScript answers will be
-        verified by running the code in a Web Worker. Other languages are
-        accepted and clearly marked unverified.
+        Python and JavaScript answers will be verified by running the code in a
+        Web Worker. Other languages are accepted and clearly marked unverified.
       </p>
       <p>
         The generate route, Pyodide worker and JavaScript runner come after the

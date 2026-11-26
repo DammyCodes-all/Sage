@@ -1,27 +1,41 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Container } from "@/components/ui/container";
+import { PageHeader } from "@/components/ui/page-header";
 
 type ComingSoonProps = {
   phase: string;
   title: string;
+  description?: string;
   children: ReactNode;
 };
 
-export function ComingSoon({ phase, title, children }: ComingSoonProps) {
+export function ComingSoon({
+  phase,
+  title,
+  description,
+  children,
+}: ComingSoonProps) {
   return (
-    <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">
-        {phase}
-      </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {title}
-      </h1>
-      <div className="mt-4 space-y-3 leading-7 text-muted">{children}</div>
-      <div className="mt-8">
-        <Link href="/" className="btn btn-secondary">
-          Back home
-        </Link>
-      </div>
-    </section>
+    <Container size="measure" className="py-10 sm:py-14">
+      <PageHeader
+        title={title}
+        description={description}
+        meta={<Badge tone="accent">{phase}</Badge>}
+      />
+      <Card className="mt-8 p-5 sm:p-7">
+        <div className="space-y-3 text-small leading-6 text-muted">
+          {children}
+        </div>
+        <div className="mt-6 border-t border-border pt-5">
+          <ButtonLink href="/" variant="secondary">
+            Back home
+          </ButtonLink>
+        </div>
+      </Card>
+    </Container>
   );
 }
