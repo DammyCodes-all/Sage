@@ -1,11 +1,12 @@
 import {
-  ArrowRight,
-  Check,
-  Repeat2,
-  Route,
-  ScanSearch,
-  ShieldCheck,
-} from "lucide-react";
+  ArrowRight02Icon,
+  RepeatIcon,
+  Route02Icon,
+  ScanSearchIcon,
+  ShieldCheckIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -28,7 +29,7 @@ const MODES = [
   {
     name: "Check",
     phase: "Phase 1",
-    icon: ScanSearch,
+    icon: ScanSearchIcon,
     description:
       "Paste the fix an AI gave you. Answer 3 to 5 questions, rate how sure you are before each reveal, and see your confidence gap.",
     points: [
@@ -41,7 +42,7 @@ const MODES = [
   {
     name: "Trace",
     phase: "Phase 4",
-    icon: Route,
+    icon: Route02Icon,
     description:
       "Follow what the code actually does. Python gets a variable-by-variable table; other languages get a labelled walkthrough.",
     featured: false,
@@ -49,7 +50,7 @@ const MODES = [
   {
     name: "Drill",
     phase: "Phase 4",
-    icon: Repeat2,
+    icon: RepeatIcon,
     description:
       "Practice built from the concepts you miss most: boundary conditions, initialization and recursion first.",
     featured: false,
@@ -94,7 +95,11 @@ export default async function HomePage() {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href={profile ? "/practice" : "/consent"} size="lg">
               {profile ? "Continue practice" : "Read the notice and start"}
-              <ArrowRight aria-hidden className="size-4" />
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                aria-hidden
+                className="size-4"
+              />
             </ButtonLink>
             <ButtonLink
               href={profile ? "/progress" : "/restore"}
@@ -115,7 +120,11 @@ export default async function HomePage() {
             </p>
           ) : (
             <p className="mt-5 flex items-center gap-2 text-xs text-muted">
-              <ShieldCheck aria-hidden className="size-4 text-accent" />
+              <HugeiconsIcon
+                icon={ShieldCheckIcon}
+                aria-hidden
+                className="size-4 text-accent"
+              />
               No name, email or matric number. Just a participant code.
             </p>
           )}
@@ -151,7 +160,11 @@ export default async function HomePage() {
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="flex items-center justify-between gap-2 rounded-md border border-accent bg-accent-soft px-3 py-2 text-sm font-medium text-accent">
                   <span className="font-mono">59</span>
-                  <Check aria-hidden className="size-3.5" />
+                  <HugeiconsIcon
+                    icon={Tick02Icon}
+                    aria-hidden
+                    className="size-3.5"
+                  />
                 </div>
                 <div className="rounded-md border border-border px-3 py-2 font-mono text-sm text-muted">
                   60
@@ -193,12 +206,15 @@ export default async function HomePage() {
 
           <div className="mt-8 grid gap-4 lg:grid-cols-[1.12fr_0.88fr]">
             {MODES.filter((mode) => mode.featured).map((mode) => {
-              const Icon = mode.icon;
               return (
                 <Card key={mode.name} className="p-6 sm:p-8">
                   <div className="flex items-start justify-between gap-4">
                     <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
-                      <Icon aria-hidden className="size-5" />
+                      <HugeiconsIcon
+                        icon={mode.icon}
+                        aria-hidden
+                        className="size-5"
+                      />
                     </span>
                     <Badge tone="accent">{mode.phase}</Badge>
                   </div>
@@ -214,7 +230,8 @@ export default async function HomePage() {
                         key={point}
                         className="flex items-start gap-2.5 text-sm"
                       >
-                        <Check
+                        <HugeiconsIcon
+                          icon={Tick02Icon}
                           aria-hidden
                           className="mt-0.5 size-4 shrink-0 text-accent"
                         />
@@ -227,7 +244,11 @@ export default async function HomePage() {
                     className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline"
                   >
                     How verification works
-                    <ArrowRight aria-hidden className="size-3.5" />
+                    <HugeiconsIcon
+                      icon={ArrowRight02Icon}
+                      aria-hidden
+                      className="size-3.5"
+                    />
                   </a>
                 </Card>
               );
@@ -235,13 +256,16 @@ export default async function HomePage() {
 
             <div className="grid gap-4">
               {MODES.filter((mode) => !mode.featured).map((mode) => {
-                const Icon = mode.icon;
                 return (
                   <Card key={mode.name} className="p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <span className="grid size-9 place-items-center rounded-lg bg-surface-muted text-muted">
-                          <Icon aria-hidden className="size-4" />
+                          <HugeiconsIcon
+                            icon={mode.icon}
+                            aria-hidden
+                            className="size-4"
+                          />
                         </span>
                         <h3 className="text-lg font-semibold tracking-[-0.015em]">
                           {mode.name}
@@ -359,7 +383,11 @@ export default async function HomePage() {
               className="shrink-0"
             >
               {profile ? "Open practice" : "Read the notice"}
-              <ArrowRight aria-hidden className="size-4" />
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                aria-hidden
+                className="size-4"
+              />
             </ButtonLink>
           </div>
         </Container>
