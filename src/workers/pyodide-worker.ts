@@ -14,14 +14,31 @@ type RunMessage = {
   stdin: string;
 };
 
+type TraceMessage = {
+  kind: "trace";
+  id: number;
+  code: string;
+  stdin: string;
+};
+
 type LoadMessage = { kind: "load" };
 
 type ReadyMessage = { kind: "ready" };
 type DoneMessage = { kind: "done"; id: number; ok: boolean; output: string };
+type TraceDoneMessage = {
+  kind: "traced";
+  id: number;
+  ok: boolean;
+  steps: { line: number; vars: Record<string, string> }[];
+  output: string;
+};
 
 const ctx = self as unknown as {
-  postMessage: (message: ReadyMessage | DoneMessage) => void;
-  onmessage: ((event: MessageEvent<RunMessage | LoadMessage>) => void) | null;
+  postMessage: (message: ReadyMessage | DoneMessage | TraceDoneMessage) => void;
+  onmessage:
+    | ((event: MessageEvent<RunMessage | TraceMessage | LoadMessage>) => void)
+    | ((event: MessageEvent<RunMessage | TraceMessage | LoadMessage>) => Promise<void>)
+    | null;
 };
 
 export {};
@@ -74,6 +91,59 @@ ctx.onmessage = async (event) => {
         id: -1,
         ok: false,
         output: messageText(error).slice(0, 300),
+      });
+    }
+    return;
+  }
+
+  if (message.kind === "trace") {
+    try {
+      const pyodide = await load();
+      await pyodide.runPython(preamble(message.stdin));
+      const stepsJson = (await pyodide.runPython(
+        [
+          "import sys, json",
+          "_trace_steps = []",
+          "def _sage_tracer(frame, event, arg):",
+          "    if event == 'line' and frame.f_code.co_filename == '<sage>':",
+          "        _snap = {}",
+          "        for _k, _v in frame.f_locals.items():",
+          "            try:",
+          "                _s = repr(_v)",
+          "            except Exception:",
+          "                _s = '<unprintable>'",
+          "            _snap[_k] = _s[:120]",
+          "        _trace_steps.append({'line': frame.f_lineno, 'vars': _snap})",
+          "        return _sage_tracer if len(_trace_steps) < 200 else None",
+          "    return _sage_tracer if event == 'call' and frame.f_code.co_filename == '<sage>' else None",
+          "_sage_tracer",
+          "sys.settrace(_sage_tracer)",
+          "try:",
+          `    exec(compile(${JSON.stringify(message.code)}, '<sage>', 'exec'), {'__name__': '__main__'})`,
+          "finally:",
+          "    sys.settrace(None)",
+          "_out = sys.stdout.getvalue()",
+          "json.dumps({'steps': _trace_steps[:200], 'output': _out})",
+        ].join("\n"),
+      )) as string;
+      const parsed = JSON.parse(stepsJson) as {
+        steps: { line: number; vars: Record<string, string> }[];
+        output: string;
+      };
+      ctx.postMessage({
+        kind: "traced",
+        id: message.id,
+        ok: true,
+        steps: parsed.steps,
+        output: parsed.output,
+      });
+    } catch (error) {
+      ctx.postMessage({
+        kind: "traced",
+        id: message.id,
+        ok: false,
+        steps: [],
+        output: `error: ${messageText(error).slice(0, 300)}`,
       });
     }
     return;

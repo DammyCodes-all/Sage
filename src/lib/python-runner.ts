@@ -17,6 +17,15 @@ const pending = new Map<
   number,
   { resolve: (result: PythonResult) => void; timer: number }
 >();
+const pendingTraces = new Map<
+  number,
+  { resolve: (result: TraceResult) => void; timer: number }
+>();
+
+export type TraceStep = { line: number; vars: Record<string, string> };
+export type TraceResult =
+  | { ok: true; steps: TraceStep[]; output: string }
+  | { ok: false; error: string };
 
 function spawn(onReady: () => void, onFail: (message: string) => void) {
   const fresh = new Worker(
@@ -27,12 +36,32 @@ function spawn(onReady: () => void, onFail: (message: string) => void) {
     event: MessageEvent<
       | { kind: "ready" }
       | { kind: "done"; id: number; ok: boolean; output: string }
+      | {
+          kind: "traced";
+          id: number;
+          ok: boolean;
+          steps: TraceStep[];
+          output: string;
+        }
     >,
   ) => {
     const message = event.data;
 
     if (message.kind === "ready") {
       onReady();
+      return;
+    }
+
+    if (message.kind === "traced") {
+      const waiter = pendingTraces.get(message.id);
+      if (!waiter) return;
+      pendingTraces.delete(message.id);
+      window.clearTimeout(waiter.timer);
+      waiter.resolve(
+        message.ok
+          ? { ok: true, steps: message.steps, output: message.output }
+          : { ok: false, error: message.output },
+      );
       return;
     }
 
@@ -103,6 +132,31 @@ export function runPython(code: string, stdin: string): Promise<PythonResult> {
 
     pending.set(id, { resolve, timer });
     active.postMessage({ kind: "run", id, code, stdin });
+  });
+}
+
+/** Variable-by-variable trace for Python, capped at 200 steps. */
+export function tracePython(
+  code: string,
+  stdin: string,
+): Promise<TraceResult> {
+  if (!worker) {
+    return Promise.resolve({ ok: false, error: "Python is not loaded yet." });
+  }
+
+  const active = worker;
+  const id = nextId++;
+
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(() => {
+      pendingTraces.delete(id);
+      active.terminate();
+      worker = null;
+      resolve({ ok: false, error: "Timed out after 5 seconds." });
+    }, RUN_TIMEOUT_MS);
+
+    pendingTraces.set(id, { resolve, timer });
+    active.postMessage({ kind: "trace", id, code, stdin });
   });
 }
 

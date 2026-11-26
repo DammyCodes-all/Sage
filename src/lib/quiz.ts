@@ -2,7 +2,13 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { isConceptId, type ConceptId } from "./concepts";
 import { db } from "./db";
-import { attempts, questions, snippets, type Attempt } from "./db/schema";
+import {
+  attemptQuestions,
+  attempts,
+  questions,
+  snippets,
+  type Attempt,
+} from "./db/schema";
 import type { QuestionType } from "./languages";
 
 export type QuizQuestion = {
@@ -78,12 +84,38 @@ export async function getOwnedAttempt(
 }
 
 /**
- * Questions in scope for an attempt. A pasted-code attempt covers that
- * snippet only; a bank run (null snippet) covers the whole bank.
+ * Questions in scope for an attempt. A drill attempt carries its own
+ * snapshot in `attempt_questions` so a reload shows the same set. A
+ * pasted-code attempt covers that snippet only; a bank run (null snippet)
+ * covers the whole bank.
  */
 export async function getAttemptQuestions(
   attempt: Attempt,
 ): Promise<QuizQuestion[]> {
+  const drillItems = await db
+    .select({
+      id: questions.id,
+      concept: questions.concept,
+      type: questions.type,
+      prompt: questions.prompt,
+      options: questions.options,
+      code: snippets.code,
+      language: snippets.language,
+      verified: questions.verified,
+    })
+    .from(attemptQuestions)
+    .innerJoin(questions, eq(attemptQuestions.questionId, questions.id))
+    .innerJoin(snippets, eq(questions.snippetId, snippets.id))
+    .where(eq(attemptQuestions.attemptId, attempt.id))
+    .orderBy(asc(attemptQuestions.position));
+
+  if (drillItems.length > 0) {
+    return drillItems.flatMap((row) => {
+      const question = toQuizQuestion(row);
+      return question ? [question] : [];
+    });
+  }
+
   if (attempt.snippetId) {
     const rows = await db
       .select({
