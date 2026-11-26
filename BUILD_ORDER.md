@@ -64,10 +64,10 @@ Done when: a pasted Python function yields 3+ verified questions.
 
 ## 4. JavaScript + Other
 
-- [ ] JS worker with 5s timeout; TypeScript stripped before run
-- [ ] `toModelLanguage` used at the generate boundary (already in `src/lib/languages.ts`)
-- [ ] Pasted JS verified the same way as Python
-- [ ] `Other` stored `verified=false`, Unverified badge on every question
+- [x] JS worker with 5s timeout; TypeScript stripped before run
+- [x] `toModelLanguage` used at the generate boundary (already in `src/lib/languages.ts`)
+- [x] Pasted JS verified the same way as Python
+- [x] `Other` stored `verified=false`, Unverified badge on every question
 
 Done when: pasted JS verifies; Other is always labelled.
 
