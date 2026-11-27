@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { ensureJS, verifyJSQuestion } from "@/lib/js-runner";
-import { ensurePython, verifyQuestion } from "@/lib/python-runner";
+import { ensurePython, normalizeOutput, verifyQuestion } from "@/lib/python-runner";
 import type { Language } from "@/lib/languages";
 
 const MAX_LINES = 60;
@@ -105,6 +105,11 @@ export function PasteForm() {
 
     setStage("verifying");
     const kept: { questionId: string; correctIndex: number }[] = [];
+    // Each question must earn its place: the four options must be four
+    // distinct answers (two identical options means two keys are right),
+    // and no two questions may exercise the same run, or the quiz feels
+    // like the same question twice.
+    const seenRuns = new Set<string>();
     for (const question of questions) {
       const verdict =
         runner === "python"
@@ -114,12 +119,18 @@ export function PasteForm() {
               code: snippetCode,
               language: jsLanguage,
             });
-      if (verdict.keep) {
-        kept.push({
-          questionId: question.id,
-          correctIndex: verdict.correctIndex,
-        });
-      }
+      if (!verdict.keep) continue;
+      const answers = question.options.map((option) =>
+        normalizeOutput(option),
+      );
+      if (new Set(answers).size !== answers.length) continue;
+      const runKey = `${normalizeOutput(question.stdin)}\n${question.harness}`;
+      if (seenRuns.has(runKey)) continue;
+      seenRuns.add(runKey);
+      kept.push({
+        questionId: question.id,
+        correctIndex: verdict.correctIndex,
+      });
     }
     return kept;
   }

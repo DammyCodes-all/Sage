@@ -17,7 +17,7 @@ export async function SiteHeader() {
   const profile = await getCurrentProfile();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md">
       <Container className="flex h-14 items-center justify-between gap-4">
         <Logo />
 

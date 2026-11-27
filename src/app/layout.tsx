@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 
-import { MobileTabBar, SidebarNav } from "@/components/app-nav";
-import { SiteFooter } from "@/components/site-footer";
+import { AppChrome } from "@/components/app-chrome";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/participant";
 
@@ -51,21 +50,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
-        <div className="flex flex-1">
-          {profile ? <SidebarNav /> : null}
-          <main id="main-content" className="min-w-0 flex-1">
-            {children}
-          </main>
-        </div>
-        <SiteFooter />
-        {/* Spacer so the fixed mobile tab bar never covers the footer. */}
-        {profile ? (
-          <div
-            aria-hidden
-            className="h-[calc(68px+env(safe-area-inset-bottom))] md:hidden"
-          />
-        ) : null}
-        {profile ? <MobileTabBar /> : null}
+        <AppChrome authed={profile !== null}>{children}</AppChrome>
       </body>
     </html>
   );

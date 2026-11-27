@@ -20,7 +20,7 @@ export default async function ProgressPage() {
   const { concepts, trend, totals } = await getProgress(profile.id);
 
   return (
-    <Container size="measure" className="py-10 sm:py-14">
+    <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <PageHeader
         title="Your weak concepts"
         description="Accuracy per concept and the confidence gap over attempts. Only you can see this page."

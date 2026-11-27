@@ -22,7 +22,7 @@ export default async function PracticePage() {
   );
 
   return (
-    <Container size="measure" className="py-10 sm:py-14">
+    <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <PageHeader
         title="The practice bank"
         description="Ten Python questions from the baseline study. One question at a time, a certainty rating before every reveal, then a score and confidence gap at the end."

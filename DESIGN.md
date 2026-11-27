@@ -157,6 +157,8 @@ Warm paper and ink with sage as the single accent. Amber means unverified, rust 
 
 Single-column phone flow inside a 72rem page container; prose rarely exceeds a 44rem measure and forms a 34rem one. Sections breathe at 48–64px. Spacing follows a 4px base unit (4 / 8 / 16 / 24 / 32).
 
+Authenticated app views keep the sidebar left and left-align the measure column beside it on desktop (`lg:mx-0`), so content sits close to the nav instead of centering in the leftover space. Marketing and logged-out views stay centered.
+
 The landing hero stacks on mobile and splits into two columns on large screens (copy plus proof card). Modes use one featured card beside two compact cards. Forms are single column with a two-up grid for related fields on small screens and up.
 
 **The One Action Rule.** Each view has one primary action. Everything else is secondary or ghost.
@@ -218,8 +220,8 @@ Controls are slightly rounded (6px); cards are soft rectangles (14px); pills are
 ### Navigation
 
 - **Style:** Slim sticky utility header (wordmark left, identity right, paper blur). App navigation lives outside the header: sidebar on desktop, bottom tab bar on mobile.
-- **Desktop:** Vertical sidebar with icon + label rows, 40px tall, 6px radius. The active route is the only item with an accent-soft fill and accent text; inactive items are muted text.
-- **Mobile:** Fixed bottom tab bar with four equal tabs (icon + 11px label, 56px targets) and a top indicator on the active tab; a spacer keeps the footer clear. No hamburger, no header scroll row.
+- **Desktop:** Narrow sidebar column top-anchored under the header, no divider; content sits close beside it. Its icons share the header wordmark's left edge at every width (the aside mirrors the page container's offset). Icon + label rows, 40px tall, 6px radius. The active route is the only item with an accent-soft fill and accent text; inactive items are muted text.
+- **Mobile:** Fixed bottom tab bar with four equal tabs (icon + 11px label, 56px targets) and a top indicator on the active tab; a spacer keeps page content clear. No hamburger, no header scroll row.
 
 ### Code Block
 

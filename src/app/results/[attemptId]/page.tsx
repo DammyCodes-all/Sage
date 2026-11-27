@@ -13,7 +13,8 @@ import { getConcept } from "@/lib/concepts";
 import { db } from "@/lib/db";
 import { attempts, questions, responses } from "@/lib/db/schema";
 import { requireProfile } from "@/lib/participant";
-import { getAttemptQuestions, getOwnedAttempt } from "@/lib/quiz";
+import { getAttemptQuestions, getAttemptSection, getOwnedAttempt } from "@/lib/quiz";
+import { SetNavSection } from "@/components/app-nav";
 import { cn } from "@/lib/cn";
 
 import { TraceSection } from "./trace-section";
@@ -33,6 +34,7 @@ export default async function ResultsPage({
 
   if (!attempt) notFound();
 
+  const section = await getAttemptSection(attempt);
   const items = await getAttemptQuestions(attempt);
   if (items.length === 0) notFound();
 
@@ -77,7 +79,8 @@ export default async function ResultsPage({
   const traceSnippetId = traceRow?.snippetId ?? attempt.snippetId ?? "";
 
   return (
-    <Container size="measure" className="py-10 sm:py-14">
+    <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
+      <SetNavSection section={section} />
       <PageHeader
         title="Attempt summary"
         description="Score, confidence against accuracy, and the concepts missed."

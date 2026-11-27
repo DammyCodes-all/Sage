@@ -84,6 +84,23 @@ export async function getOwnedAttempt(
 }
 
 /**
+ * Which sidebar home an attempt belongs to. Drill sets say drill, bank
+ * runs say practice, and anything from pasted code says check (Trace
+ * has no tab of its own, and it always starts from a paste).
+ */
+export async function getAttemptSection(
+  attempt: Attempt,
+): Promise<"practice" | "check" | "drill"> {
+  if (attempt.mode === "drill") return "drill";
+  if (!attempt.snippetId) return "practice";
+  const snippet = await db.query.snippets.findFirst({
+    where: eq(snippets.id, attempt.snippetId),
+    columns: { source: true },
+  });
+  return snippet?.source === "pasted" ? "check" : "practice";
+}
+
+/**
  * Questions in scope for an attempt. A drill attempt carries its own
  * snapshot in `attempt_questions` so a reload shows the same set. A
  * pasted-code attempt covers that snippet only; a bank run (null snippet)

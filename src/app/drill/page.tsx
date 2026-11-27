@@ -23,7 +23,7 @@ export default async function DrillPage() {
   const withMisses = misses.filter((m) => m.missed > 0).slice(0, 5);
 
   return (
-    <Container size="measure" className="py-10 sm:py-14">
+    <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <PageHeader
         title="Practice what you miss"
         description="A set built from the concepts you miss most. No model call, just your bank and verified questions."

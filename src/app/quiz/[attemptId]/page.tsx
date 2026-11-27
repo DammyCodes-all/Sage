@@ -4,12 +4,14 @@ import { notFound, redirect } from "next/navigation";
 
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
+import { SetNavSection } from "@/components/app-nav";
 import { highlightCodeToHtml } from "@/lib/code-highlight";
 import { db } from "@/lib/db";
 import { responses } from "@/lib/db/schema";
 import { requireProfile } from "@/lib/participant";
 import {
   getAttemptQuestions,
+  getAttemptSection,
   getOwnedAttempt,
   type QuizQuestion,
 } from "@/lib/quiz";
@@ -31,6 +33,7 @@ export default async function QuizPage({
 
   if (!attempt) notFound();
 
+  const section = await getAttemptSection(attempt);
   const items: QuizQuestion[] = await getAttemptQuestions(attempt);
   if (items.length === 0) notFound();
 
@@ -62,7 +65,8 @@ export default async function QuizPage({
   );
 
   return (
-    <Container size="measure" className="py-10 sm:py-14">
+    <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
+      <SetNavSection section={section} />
       <PageHeader
         title="Check your understanding"
         description="Answer, then rate how sure you are before each reveal."
