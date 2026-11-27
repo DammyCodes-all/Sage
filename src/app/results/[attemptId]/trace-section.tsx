@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -121,38 +121,46 @@ export function TraceSection({
 function usePlay(total: number, onStep: (i: number) => void) {
   const [playing, setPlaying] = useState(false);
   const timer = useRef<number | null>(null);
+  const stepRef = useRef(onStep);
 
   useEffect(() => {
-    return () => {
-      if (timer.current !== null) window.clearInterval(timer.current);
-    };
-  }, []);
+    stepRef.current = onStep;
+  }, [onStep]);
 
-  function stop() {
+  const stop = useCallback(() => {
     if (timer.current !== null) window.clearInterval(timer.current);
     timer.current = null;
     setPlaying(false);
-  }
+  }, []);
 
-  function play(from: number) {
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    if (playing) {
-      stop();
-      return;
-    }
-    let i = from;
-    setPlaying(true);
-    timer.current = window.setInterval(() => {
-      i += 1;
-      if (i >= total) {
-        stop();
+  useEffect(() => () => stop(), [stop]);
+
+  const play = useCallback(
+    (from: number) => {
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        // No autoplay under reduced motion: advance exactly one step.
+        stepRef.current(Math.min(from + 1, total - 1));
         return;
       }
-      onStep(i);
-    }, 900);
-  }
+      if (timer.current !== null) return;
+      let i = from;
+      setPlaying(true);
+      timer.current = window.setInterval(() => {
+        i += 1;
+        if (i >= total) {
+          if (timer.current !== null) window.clearInterval(timer.current);
+          timer.current = null;
+          setPlaying(false);
+          return;
+        }
+        stepRef.current(i);
+      }, 900);
+    },
+    [total],
+  );
 
   return { playing, play, stop };
 }
@@ -198,8 +206,6 @@ function PythonStepper({
   const [story, setStory] = useState<WalkStep[] | null>(null);
   const [storyBusy, setStoryBusy] = useState(false);
   const { playing, play, stop } = usePlay(steps.length, setIndex);
-
-  useEffect(() => stop, [stop]);
 
   const step = steps[index];
   const prev = index > 0 ? steps[index - 1] : null;
@@ -267,10 +273,7 @@ function PythonStepper({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <Button type="button" variant="secondary" size="sm" onClick={() => { stop(); setIndex((i) => Math.max(0, i - 1)); }} disabled={index === 0}>
-          Back
-        </Button>
+      <div className="mt-4">
         <input
           type="range"
           min={1}
@@ -278,14 +281,19 @@ function PythonStepper({
           value={index + 1}
           onChange={(e) => { stop(); setIndex(Number(e.target.value) - 1); }}
           aria-label={`Step ${index + 1} of ${steps.length}`}
-          className="min-w-0 flex-1"
+          className="h-10 w-full min-w-0 accent-accent"
         />
-        <Button type="button" variant="secondary" size="sm" onClick={() => { stop(); setIndex((i) => Math.min(steps.length - 1, i + 1)); }} disabled={index === steps.length - 1}>
-          Next
-        </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={() => (playing ? stop() : play(index))}>
-          {playing ? "Pause" : "Play"}
-        </Button>
+        <div className="mt-1 flex gap-2">
+          <Button type="button" variant="secondary" onClick={() => { stop(); setIndex((i) => Math.max(0, i - 1)); }} disabled={index === 0} className="flex-1 sm:flex-none">
+            Back
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => { stop(); setIndex((i) => Math.min(steps.length - 1, i + 1)); }} disabled={index === steps.length - 1} className="flex-1 sm:flex-none">
+            Next
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => (playing ? stop() : play(index))} className="flex-1 sm:flex-none">
+            {playing ? "Pause" : "Play"}
+          </Button>
+        </div>
       </div>
 
       <div className="mt-4 overflow-x-auto">
@@ -324,7 +332,7 @@ function PythonStepper({
             </ol>
           </div>
         ) : (
-          <Button type="button" variant="secondary" size="sm" onClick={explain} loading={storyBusy} disabled={storyBusy}>
+          <Button type="button" variant="secondary" onClick={explain} loading={storyBusy} disabled={storyBusy}>
             {storyBusy ? "Explaining…" : "Explain in plain words"}
           </Button>
         )}
@@ -337,8 +345,6 @@ function WalkStepper({ code, steps }: { code: string; steps: WalkStep[] }) {
   const lines = useMemo(() => code.split("\n"), [code]);
   const [index, setIndex] = useState(0);
   const { playing, play, stop } = usePlay(steps.length, setIndex);
-
-  useEffect(() => stop, [stop]);
 
   const step = steps[index];
 
@@ -357,10 +363,7 @@ function WalkStepper({ code, steps }: { code: string; steps: WalkStep[] }) {
           <p className="mt-1 text-small leading-6">{step.what}</p>
         </div>
       </div>
-      <div className="mt-4 flex items-center gap-2">
-        <Button type="button" variant="secondary" size="sm" onClick={() => { stop(); setIndex((i) => Math.max(0, i - 1)); }} disabled={index === 0}>
-          Back
-        </Button>
+      <div className="mt-4">
         <input
           type="range"
           min={1}
@@ -368,14 +371,19 @@ function WalkStepper({ code, steps }: { code: string; steps: WalkStep[] }) {
           value={index + 1}
           onChange={(e) => { stop(); setIndex(Number(e.target.value) - 1); }}
           aria-label={`Step ${index + 1} of ${steps.length}`}
-          className="min-w-0 flex-1"
+          className="h-10 w-full min-w-0 accent-accent"
         />
-        <Button type="button" variant="secondary" size="sm" onClick={() => { stop(); setIndex((i) => Math.min(steps.length - 1, i + 1)); }} disabled={index === steps.length - 1}>
-          Next
-        </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={() => (playing ? stop() : play(index))}>
-          {playing ? "Pause" : "Play"}
-        </Button>
+        <div className="mt-1 flex gap-2">
+          <Button type="button" variant="secondary" onClick={() => { stop(); setIndex((i) => Math.max(0, i - 1)); }} disabled={index === 0} className="flex-1 sm:flex-none">
+            Back
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => { stop(); setIndex((i) => Math.min(steps.length - 1, i + 1)); }} disabled={index === steps.length - 1} className="flex-1 sm:flex-none">
+            Next
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => (playing ? stop() : play(index))} className="flex-1 sm:flex-none">
+            {playing ? "Pause" : "Play"}
+          </Button>
+        </div>
       </div>
     </div>
   );

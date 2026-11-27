@@ -268,8 +268,8 @@ export function PasteForm() {
             </Button>
             <p className="mt-2 text-xs text-muted">
               Python and JavaScript answers are verified by running the code.
-              Other languages are accepted and marked unverified. Trace mode
-              lands next.
+              Other languages are accepted and marked unverified. Your results
+              page includes a step-by-step Trace of what the code did.
             </p>
           </div>
         </CardContent>
