@@ -63,6 +63,7 @@ function buildPrompt(code: string, count: number): string {
     `- Mix "output" questions (what does this run print) and "bug" questions (what does the buggy run print, where the output exposes the bug).`,
     `- Every question runs base code plus its harness once with its stdin. "claimed_stdout" is that exact run's output. Never ask about edits, arguments, or values outside that run. When the program reads input, vary stdin across questions. When it defines functions, vary the harness call across questions.`,
     `- Prompts must ask about the actual run, never hypotheticals. Do not write suppose, what if, incorrectly changed, would have, should have. Ask what this run prints, what this call returns, what error this run throws.`,
+    `- Prompts never say the word "harness": that is an internal name learners never see. When the harness is non-empty, phrase it as an extra line running after the code shown, with the harness in inline code. When the harness is empty, ask plainly what the run prints.`,
     `- Every question must exercise a different run: no two questions share the same stdin and harness, and never repeat a prompt or an option set.`,
     `- Every question has exactly 4 options. Options are candidates for the FULL run output in exactly the same shape as claimed_stdout (base output plus harness output combined, e.g. "59\\n-1"), never just the harness part. Each option must be plausible; errors are options too, as their message text.`,
     `- Exactly one concept tag per question from: ${CONCEPT_LIST}.`,

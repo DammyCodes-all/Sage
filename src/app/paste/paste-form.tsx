@@ -107,10 +107,12 @@ export function PasteForm() {
     const kept: { questionId: string; correctIndex: number }[] = [];
     // Each question must earn its place: the four options must be four
     // distinct answers (two identical options means two keys are right),
-    // and no two questions may exercise the same run, or the quiz feels
-    // like the same question twice.
+    // no two questions may exercise the same run, or the quiz feels
+    // like the same question twice, and our internal word "harness"
+    // must never reach the learner.
     const seenRuns = new Set<string>();
     for (const question of questions) {
+      if (/harness/i.test(question.prompt)) continue;
       const verdict =
         runner === "python"
           ? await verifyQuestion({ ...question, code: snippetCode })
