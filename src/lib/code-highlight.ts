@@ -74,3 +74,46 @@ export async function highlightCodeToHtml(
     return `<pre class="shiki pierre-dark" style="background-color:transparent;color:#fafafa" tabindex="0"><code>${escapeHtml(display)}</code></pre>`;
   }
 }
+
+export type CodeToken = {
+  text: string;
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+};
+
+/**
+ * Highlight code to per-line tokens with the Pierre Dark theme.
+ * Returns null when the highlighter fails so callers can render
+ * plain text. Tokens are plain data, safe to pass to client components.
+ */
+export async function highlightCodeToTokens(
+  code: string,
+  language: string,
+): Promise<CodeToken[][] | null> {
+  const display = normalizeCodeForDisplay(code);
+  if (!display) return null;
+  const lang = normalizeHighlightLanguage(language);
+  if (lang === "text") return null;
+  try {
+    const highlighter = await getHighlighter();
+    const raw: unknown = await highlighter.codeToTokens(display, {
+      lang,
+      theme: "pierre-dark",
+    });
+    const lines: { content: string; color?: string; fontStyle?: number }[][] =
+      Array.isArray(raw) ? raw : (raw as { tokens: [] }).tokens;
+    return lines.map((line) =>
+      line.map((token) => {
+        const out: CodeToken = { text: token.content };
+        if (token.color) out.color = token.color;
+        const style = token.fontStyle ?? 0;
+        if (style & 2) out.bold = true;
+        if (style & 1) out.italic = true;
+        return out;
+      }),
+    );
+  } catch {
+    return null;
+  }
+}

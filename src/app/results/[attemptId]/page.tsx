@@ -10,6 +10,7 @@ import { Container } from "@/components/ui/container";
 import { Markdown } from "@/components/ui/markdown";
 import { PageHeader } from "@/components/ui/page-header";
 import { getConcept } from "@/lib/concepts";
+import { highlightCodeToTokens } from "@/lib/code-highlight";
 import { db } from "@/lib/db";
 import { attempts, questions, responses } from "@/lib/db/schema";
 import { requireProfile } from "@/lib/participant";
@@ -77,6 +78,10 @@ export default async function ResultsPage({
     where: eq(questions.id, items[0].id),
   });
   const traceSnippetId = traceRow?.snippetId ?? attempt.snippetId ?? "";
+  const traceTokens = await highlightCodeToTokens(
+    items[0].code,
+    items[0].language,
+  );
 
   return (
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
@@ -126,15 +131,7 @@ export default async function ResultsPage({
             </ButtonLink>
           </div>
         </Card>
-      ) : (
-        <Card className="mt-4 p-5 sm:p-6">
-          <h2 className="text-base font-semibold">Clean run</h2>
-          <p className="mt-1 text-small leading-6 text-muted">
-            Every question correct. Drill mode will find harder material once
-            more attempts are recorded.
-          </p>
-        </Card>
-      )}
+      ) : null}
 
       <div className="mt-4 space-y-3">
         {items.map((item, position) => {
@@ -186,6 +183,7 @@ export default async function ResultsPage({
         snippetId={traceSnippetId}
         code={items[0].code}
         language={items[0].language}
+        tokens={traceTokens}
       />
     </Container>
   );

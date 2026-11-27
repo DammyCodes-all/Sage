@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type { CodeToken } from "@/lib/code-highlight";
 import { ensurePython, tracePython, type TraceStep } from "@/lib/python-runner";
 import { cn } from "@/lib/cn";
 
@@ -24,10 +25,12 @@ export function TraceSection({
   snippetId,
   code,
   language,
+  tokens,
 }: {
   snippetId: string;
   code: string;
   language: string;
+  tokens?: CodeToken[][] | null;
 }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -110,9 +113,9 @@ export function TraceSection({
         )}
       </div>
       {loaded.kind === "python" ? (
-        <PythonStepper code={code} steps={loaded.steps} output={loaded.output} snippetId={snippetId} />
+        <PythonStepper code={code} tokens={tokens} steps={loaded.steps} output={loaded.output} snippetId={snippetId} />
       ) : (
-        <WalkStepper code={code} steps={loaded.steps} />
+        <WalkStepper code={code} tokens={tokens} steps={loaded.steps} />
       )}
     </Card>
   );
@@ -165,12 +168,21 @@ function usePlay(total: number, onStep: (i: number) => void) {
   return { playing, play, stop };
 }
 
-function CodePane({ lines, current }: { lines: string[]; current: number }) {
+function CodePane({
+  lines,
+  current,
+  tokens,
+}: {
+  lines: string[];
+  current: number;
+  tokens?: CodeToken[][] | null;
+}) {
   return (
     <div className="overflow-x-auto rounded-lg border border-white/10 bg-[#0a0a0a] px-3 py-3 font-mono text-[13px] leading-6 text-[#fafafa]">
       {lines.map((line, i) => {
         const n = i + 1;
         const hot = n === current;
+        const colored = tokens?.[i];
         return (
           <div
             key={n}
@@ -182,7 +194,21 @@ function CodePane({ lines, current }: { lines: string[]; current: number }) {
             <span aria-hidden className={cn("text-right", hot ? "text-accent" : "text-[#737373]")}>
               {n}
             </span>
-            <span className="whitespace-pre">{line || " "}</span>
+            <span className="whitespace-pre">
+              {colored && colored.length > 0 ? (
+                colored.map((token, t) => (
+                  <span
+                    key={t}
+                    style={token.color ? { color: token.color } : undefined}
+                    className={cn(token.bold && "font-bold", token.italic && "italic")}
+                  >
+                    {token.text}
+                  </span>
+                ))
+              ) : (
+                line || " "
+              )}
+            </span>
           </div>
         );
       })}
@@ -192,11 +218,13 @@ function CodePane({ lines, current }: { lines: string[]; current: number }) {
 
 function PythonStepper({
   code,
+  tokens,
   steps,
   output,
   snippetId,
 }: {
   code: string;
+  tokens?: CodeToken[][] | null;
   steps: TraceStep[];
   output: string;
   snippetId: string;
@@ -247,7 +275,7 @@ function PythonStepper({
       </p>
 
       <div className="mt-4 grid gap-4">
-        <CodePane lines={lines} current={step.line} />
+        <CodePane lines={lines} current={step.line} tokens={tokens} />
 
         <div className="rounded-lg border border-border/70 px-3 py-3">
           <p className="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
@@ -341,7 +369,7 @@ function PythonStepper({
   );
 }
 
-function WalkStepper({ code, steps }: { code: string; steps: WalkStep[] }) {
+function WalkStepper({ code, tokens, steps }: { code: string; tokens?: CodeToken[][] | null; steps: WalkStep[] }) {
   const lines = useMemo(() => code.split("\n"), [code]);
   const [index, setIndex] = useState(0);
   const { playing, play, stop } = usePlay(steps.length, setIndex);
@@ -355,7 +383,7 @@ function WalkStepper({ code, steps }: { code: string; steps: WalkStep[] }) {
         running the code. Check each line against the code above.
       </p>
       <div className="mt-4 grid gap-4">
-        <CodePane lines={lines} current={step.line} />
+        <CodePane lines={lines} current={step.line} tokens={tokens} />
         <div className="rounded-lg border border-border/70 px-3 py-3">
           <p className="font-mono text-xs text-muted">
             line {step.line}: {step.code}
