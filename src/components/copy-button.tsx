@@ -50,7 +50,6 @@ export function CopyButton({
     <Button
       type="button"
       variant={variant}
-      size="sm"
       onClick={copy}
       className={cn("shrink-0", className)}
     >
@@ -96,7 +95,7 @@ export function CopyIconButton({
         title={label}
         aria-label={label}
         className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-md transition-colors duration-150 ease-out-quart",
+          "grid size-10 shrink-0 cursor-pointer place-items-center rounded-md transition-colors duration-150 ease-out-quart",
           "focus-visible:ring-[3px] focus-visible:ring-white/25 focus-visible:outline-none",
           copied
             ? "text-[#5ecc71]"
