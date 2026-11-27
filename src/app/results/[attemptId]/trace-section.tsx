@@ -107,9 +107,9 @@ export function TraceSection({
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold">Trace</h2>
         {loaded.kind === "python" ? (
-          <Badge tone="accent">Ran in your browser</Badge>
+          <Badge tone="accent">Real run</Badge>
         ) : (
-          <Badge tone="warning">Unverified walkthrough</Badge>
+          <Badge tone="warning">Unverified</Badge>
         )}
       </div>
       {loaded.kind === "python" ? (
@@ -270,8 +270,8 @@ function PythonStepper({
   return (
     <div>
       <p className="mt-1 text-small text-muted">
-        Step {index + 1} of {steps.length}. The lit line ran here. Bold names
-        changed on this step. Line {step.line} is hot.
+        Step {index + 1} of {steps.length}. Follow the highlighted line.
+        Bold names are the ones that just changed.
       </p>
 
       <div className="mt-4 grid gap-4">
@@ -282,7 +282,7 @@ function PythonStepper({
             What changed
           </p>
           {Object.keys(step.vars).length === 0 ? (
-            <p className="mt-1 font-mono text-xs text-muted">no locals alive here</p>
+            <p className="mt-1 font-mono text-xs text-muted">No variables here yet</p>
           ) : (
             <ul className="mt-1 space-y-1 font-mono text-xs leading-5">
               {Object.entries(step.vars).slice(0, 8).map(([k, v]) => (
@@ -328,8 +328,8 @@ function PythonStepper({
         <table className="w-full min-w-[280px] text-small">
           <thead>
             <tr className="border-b border-border text-left font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
-              <th className="py-1 pr-3">Hot lines</th>
-              <th className="py-1 text-right">Times ran</th>
+              <th className="py-1 pr-3">Most visited lines</th>
+              <th className="py-1 text-right">Times run</th>
             </tr>
           </thead>
           <tbody>
@@ -351,7 +351,7 @@ function PythonStepper({
         {story ? (
           <div>
             <p className="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
-              In plain words <span className="ml-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-600">AI wording, values from the run</span>
+              In plain words <span className="ml-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-600">Generated wording, real numbers</span>
             </p>
             <ol className="mt-2 space-y-1 text-small leading-6">
               {story.map((s, i) => (
@@ -379,8 +379,9 @@ function WalkStepper({ code, tokens, steps }: { code: string; tokens?: CodeToken
   return (
     <div>
       <p className="mt-1 text-small text-muted">
-        Step {index + 1} of {steps.length}. Written by the model, not by
-        running the code. Check each line against the code above.
+        Step {index + 1} of {steps.length}. These steps were written, not
+        run, so check each one against the code above. They follow the
+        order the code runs in, not top to bottom.
       </p>
       <div className="mt-4 grid gap-4">
         <CodePane lines={lines} current={step.line} tokens={tokens} />
