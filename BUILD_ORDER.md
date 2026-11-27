@@ -6,6 +6,7 @@ for behaviour is `prod_spec.md`; product constraints live in `PRODUCT.md`.
 Team decisions logged here so they stick:
 
 - Bank is Python-only (no JavaScript bank set). Pasted JS is still verified.
+- Check auto-detects the language: the model names it, the matching runner verifies, the other runner retries once on total failure. No picker. TypeScript is sniffed for storage and labels.
 - AI-use options match the baseline questionnaire exactly.
 - Ethics contact still outstanding: notice stays generic with no names until one is confirmed.
 - LLM key (`GEMINI_API_KEY`) comes later, just before Phase 2.

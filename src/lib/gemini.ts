@@ -48,22 +48,12 @@ export type ModelQuestion = z.infer<typeof modelQuestionSchema>;
 
 const CONCEPT_LIST = CONCEPTS.map((c) => c.id).join(", ");
 
-function buildPrompt(language: string, code: string, count: number): string {
-  const ioNote =
-    language === "javascript"
-      ? "The program reads input through prompt(), readline() or __stdin and writes output through console.log(). Errors count as output: the error message is the stdout."
-      : language === "python"
-        ? "The program reads input through input() or sys.stdin and writes output through print(). Errors count as output: the error message is the stdout."
-        : "The program writes its result to standard output. Errors count as output.";
-  const harnessNote =
-    language === "javascript"
-      ? `"harness" is a short snippet appended to the code before running, e.g. "console.log(double(0))". Use it to create variety: when the code defines functions but prints one fixed thing or nothing, propose a different call per question so each run prints something different. Empty string means a plain run.`
-      : `"harness" is a short snippet appended to the code before running, e.g. "print(double(0))". Use it to create variety: when the code defines functions but prints one fixed thing or nothing, propose a different call per question so each run prints something different. Empty string means a plain run.`;
+function buildPrompt(code: string, count: number): string {
   return [
     "You write short code-comprehension quizzes for undergraduates learning to read code.",
-    `Language: ${language}.`,
-    ioNote,
-    harnessNote,
+    'First, identify the language of the code: "python", "javascript" (this includes TypeScript), or "other" for anything else. Base everything that follows on that language.',
+    "The program reads input through input() or sys.stdin (Python) or through prompt(), readline() or __stdin (JavaScript), and writes output through print() or console.log(). Errors count as output: the error message is the stdout.",
+    `"harness" is a short snippet appended to the code before running, e.g. "print(double(0))" or "console.log(double(0))". Use it to create variety: when the code defines functions but prints one fixed thing or nothing, propose a different call per question so each run prints something different. Empty string means a plain run.`,
     "Code under test:",
     "```",
     code,
@@ -86,10 +76,9 @@ function buildPrompt(language: string, code: string, count: number): string {
 }
 
 export async function generateQuestions(
-  language: "python" | "javascript" | "other",
   code: string,
   count = 5,
-): Promise<ModelQuestion[]> {
+): Promise<{ language: "python" | "javascript" | "other"; questions: ModelQuestion[] }> {
   const { apiKey, model } = getGeminiConfig();
 
   let lastError = "unknown error";
@@ -104,9 +93,7 @@ export async function generateQuestions(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [
-              { parts: [{ text: buildPrompt(language, code, count) }] },
-            ],
+            contents: [{ parts: [{ text: buildPrompt(code, count) }] }],
             generationConfig: {
               responseMimeType: "application/json",
               temperature: 0.4,
@@ -140,7 +127,7 @@ export async function generateQuestions(
     const parsed = modelResponseSchema.safeParse(data);
 
     if (parsed.success && parsed.data.questions.length > 0) {
-      return parsed.data.questions;
+      return { language: parsed.data.language, questions: parsed.data.questions };
     }
 
     lastError = "model JSON failed validation";

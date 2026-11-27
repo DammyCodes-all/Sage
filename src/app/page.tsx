@@ -30,7 +30,6 @@ print(total([10, 20, 30]))`;
 const MODES = [
   {
     name: "Check",
-    phase: "Phase 1",
     icon: ScanSearchIcon,
     description:
       "Paste the fix an AI gave you. Answer 3 to 5 questions, rate how sure you are before each reveal, and see your confidence gap.",
@@ -43,7 +42,6 @@ const MODES = [
   },
   {
     name: "Trace",
-    phase: "Phase 4",
     icon: Route02Icon,
     description:
       "Follow what the code actually does. Python gets a variable-by-variable table; other languages get a labelled walkthrough.",
@@ -51,7 +49,6 @@ const MODES = [
   },
   {
     name: "Drill",
-    phase: "Phase 4",
     icon: RepeatIcon,
     description:
       "Practice built from the concepts you miss most: boundary conditions, initialization and recursion first.",
@@ -224,7 +221,6 @@ export default async function HomePage() {
                         className="size-5"
                       />
                     </span>
-                    <Badge tone="accent">{mode.phase}</Badge>
                   </div>
                   <h3 className="mt-5 text-2xl font-semibold tracking-[-0.02em]">
                     {mode.name}
@@ -266,20 +262,17 @@ export default async function HomePage() {
               {MODES.filter((mode) => !mode.featured).map((mode) => {
                 return (
                   <Card key={mode.name} className="p-5 sm:p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <span className="grid size-9 place-items-center rounded-lg bg-surface-muted text-muted">
-                          <HugeiconsIcon
-                            icon={mode.icon}
-                            aria-hidden
-                            className="size-4"
-                          />
-                        </span>
-                        <h3 className="text-lg font-semibold tracking-[-0.015em]">
-                          {mode.name}
-                        </h3>
-                      </div>
-                      <Badge tone="neutral">{mode.phase}</Badge>
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-9 place-items-center rounded-lg bg-surface-muted text-muted">
+                        <HugeiconsIcon
+                          icon={mode.icon}
+                          aria-hidden
+                          className="size-4"
+                        />
+                      </span>
+                      <h3 className="text-lg font-semibold tracking-[-0.015em]">
+                        {mode.name}
+                      </h3>
                     </div>
                     <p className="mt-3 text-small leading-6 text-muted">
                       {mode.description}

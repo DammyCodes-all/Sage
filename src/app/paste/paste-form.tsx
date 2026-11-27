@@ -4,16 +4,23 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, fieldDescribedBy } from "@/components/ui/field";
-import { RadioCardGroup } from "@/components/ui/radio-card-group";
 import { Textarea } from "@/components/ui/textarea";
-import { LANGUAGES, type Language } from "@/lib/languages";
 import { ensureJS, verifyJSQuestion } from "@/lib/js-runner";
 import { ensurePython, verifyQuestion } from "@/lib/python-runner";
+import type { Language } from "@/lib/languages";
 
 const MAX_LINES = 60;
+
+const LANGUAGE_LABELS: Record<Language, string> = {
+  python: "Python",
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  other: "Other language",
+};
 
 type GeneratedQuestion = {
   id: string;
@@ -41,7 +48,7 @@ type Stage =
   | "starting";
 
 const STAGE_LABEL: Record<Exclude<Stage, "idle">, string> = {
-  generating: "Asking the model for questions…",
+  generating: "Reading the code and writing questions…",
   "loading-python": "Loading Python (once per visit)…",
   "loading-js": "Starting the JavaScript runner…",
   verifying: "Running the code to check every answer…",
@@ -49,20 +56,14 @@ const STAGE_LABEL: Record<Exclude<Stage, "idle">, string> = {
   starting: "Starting your quiz…",
 };
 
-const LANGUAGE_OPTIONS = LANGUAGES.map((language) => ({
-  id: language.id,
-  label: language.label,
-  description: language.verified
-    ? "Answers checked by running the code"
-    : "Accepted, every question marked unverified",
-}));
+type Runner = "python" | "javascript";
 
 export function PasteForm() {
   const router = useRouter();
-  const [language, setLanguage] = useState<Language>("python");
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [detected, setDetected] = useState<Language | null>(null);
 
   const lineCount = code === "" ? 0 : code.split("\n").length;
   const overLimit = lineCount > MAX_LINES;
@@ -84,21 +85,58 @@ export function PasteForm() {
     router.push(`/quiz/${data.attemptId}`);
   }
 
+  async function verifyWith(
+    runner: Runner,
+    jsLanguage: Language,
+    snippetCode: string,
+    questions: GeneratedQuestion[],
+  ): Promise<{ questionId: string; correctIndex: number }[]> {
+    if (runner === "python") {
+      setStage("loading-python");
+      await ensurePython();
+    } else {
+      setStage("loading-js");
+      await ensureJS();
+    }
+
+    setStage("verifying");
+    const kept: { questionId: string; correctIndex: number }[] = [];
+    for (const question of questions) {
+      const verdict =
+        runner === "python"
+          ? await verifyQuestion({ ...question, code: snippetCode })
+          : await verifyJSQuestion({
+              ...question,
+              code: snippetCode,
+              language: jsLanguage,
+            });
+      if (verdict.keep) {
+        kept.push({
+          questionId: question.id,
+          correctIndex: verdict.correctIndex,
+        });
+      }
+    }
+    return kept;
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || code.trim().length === 0 || overLimit) return;
     setError(null);
+    setDetected(null);
 
     try {
       setStage("generating");
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, language }),
+        body: JSON.stringify({ code }),
       });
       const data = (await response.json()) as {
         snippetId?: string;
         cached?: boolean;
+        detectedLanguage?: Language;
         questions?: GeneratedQuestion[];
         error?: string;
       };
@@ -109,65 +147,26 @@ export function PasteForm() {
         );
       }
 
+      const found = data.detectedLanguage ?? "other";
+      setDetected(found);
+
       // Verified cache needs no run. Other has no runner, so its
       // questions stay unverified and are labelled in the quiz.
-      if (data.cached || language === "other") {
+      if (data.cached || found === "other") {
         setStage("starting");
         await startAttempt(data.snippetId);
         return;
       }
 
-      if (language === "python") {
-        setStage("loading-python");
-        await ensurePython();
-
-        setStage("verifying");
-        const kept: { questionId: string; correctIndex: number }[] = [];
-        for (const question of data.questions) {
-          const verdict = await verifyQuestion({ ...question, code });
-          if (verdict.keep) {
-            kept.push({
-              questionId: question.id,
-              correctIndex: verdict.correctIndex,
-            });
-          }
-        }
-
-        if (kept.length === 0) {
-          throw new Error(
-            "Nothing the model wrote survived execution. The practice bank is the safer path.",
-            { cause: "bank-fallback" },
-          );
-        }
-
-        setStage("confirming");
-        const confirm = await fetch("/api/generate/confirm", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ snippetId: data.snippetId, kept }),
-        });
-        if (!confirm.ok) {
-          throw new Error("Could not save the verified questions.");
-        }
-
-        setStage("starting");
-        await startAttempt(data.snippetId);
-        return;
-      }
-
-      setStage("loading-js");
-      await ensureJS();
-
-      setStage("verifying");
-      const kept: { questionId: string; correctIndex: number }[] = [];
-      for (const question of data.questions) {
-        const verdict = await verifyJSQuestion({ ...question, code, language });
-        if (verdict.keep) {
-          kept.push({
-            questionId: question.id,
-            correctIndex: verdict.correctIndex,
-          });
-        }
+      // The model names the language; execution double-checks it. If the
+      // first runner keeps nothing, try the other once before giving up,
+      // in case detection was wrong. No extra model call either way.
+      const order: Runner[] =
+        found === "python" ? ["python", "javascript"] : ["javascript", "python"];
+      let kept: { questionId: string; correctIndex: number }[] = [];
+      for (const runner of order) {
+        kept = await verifyWith(runner, found, code, data.questions);
+        if (kept.length > 0) break;
       }
 
       if (kept.length === 0) {
@@ -208,14 +207,6 @@ export function PasteForm() {
     <form onSubmit={handleSubmit} noValidate>
       <Card className="mt-6">
         <CardContent className="space-y-6 pt-6">
-          <RadioCardGroup
-            name="language"
-            legend="Which language is it?"
-            options={LANGUAGE_OPTIONS}
-            value={language}
-            onChange={(value) => setLanguage(value as Language)}
-          />
-
           <Field
             id="code"
             label="Paste the code"
@@ -256,21 +247,21 @@ export function PasteForm() {
           ) : null}
 
           <div>
-            <Button
-              type="submit"
-              loading={busy}
-              disabled={busy || code.trim().length === 0 || overLimit}
-              className="w-full sm:w-auto"
-            >
-              {busy
-                ? STAGE_LABEL[stage as Exclude<Stage, "idle">]
-                : "Check this code"}
-            </Button>
-            <p className="mt-2 text-xs text-muted">
-              Python and JavaScript answers are verified by running the code.
-              Other languages are accepted and marked unverified. Your results
-              page includes a step-by-step Trace of what the code did.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="submit"
+                loading={busy}
+                disabled={busy || code.trim().length === 0 || overLimit}
+                className="w-full sm:w-auto"
+              >
+                {busy
+                  ? STAGE_LABEL[stage as Exclude<Stage, "idle">]
+                  : "Check this code"}
+              </Button>
+              {detected && busy ? (
+                <Badge tone="neutral">Detected {LANGUAGE_LABELS[detected]}</Badge>
+              ) : null}
+            </div>
           </div>
         </CardContent>
       </Card>

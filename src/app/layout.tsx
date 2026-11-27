@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   },
   description:
     "Sage quizzes you on code an AI gave you, traces what it actually does, and drills the concepts you keep missing.",
+  icons: { icon: "/icon.svg" },
 };
 
 export const viewport: Viewport = {

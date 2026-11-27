@@ -79,6 +79,18 @@ export function toModelLanguage(language: Language): ModelLanguage {
   return language;
 }
 
+/**
+ * The model only reports "javascript" for TypeScript. Sniff the code so
+ * storage and labels can say TypeScript when it clearly is. Conservative:
+ * a miss only costs the label, the same runner checks both.
+ */
+export function sniffTypeScript(code: string): boolean {
+  return (
+    /\b(interface|enum)\s+\w+/.test(code) ||
+    /:\s*(string|number|boolean|void|any|unknown|never)\b/.test(code)
+  );
+}
+
 export type QuestionType = "output" | "bug" | "explain";
 export const QUESTION_TYPE_IDS = ["output", "bug", "explain"] as const;
 

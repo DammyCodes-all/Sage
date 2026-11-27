@@ -26,7 +26,6 @@ export default async function PracticePage() {
       <PageHeader
         title="The practice bank"
         description="Ten Python questions from the baseline study. One question at a time, a certainty rating before every reveal, then a score and confidence gap at the end."
-        meta={<Badge tone="accent">Phase 1: Quiz core</Badge>}
       />
 
       <Card className="mt-8 p-5 sm:p-7">

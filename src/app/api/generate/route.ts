@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { questions, snippets } from "@/lib/db/schema";
 import { generateQuestions, type ModelQuestion } from "@/lib/gemini";
 import { isConceptId } from "@/lib/concepts";
-import { isLanguage, toModelLanguage } from "@/lib/languages";
+import { sniffTypeScript, type Language } from "@/lib/languages";
 import { getCurrentProfile } from "@/lib/participant";
 
 const MAX_CHARS = 6000;
@@ -17,7 +17,6 @@ const REQUEST_COUNT = 5;
 
 const generateSchema = z.object({
   code: z.string().min(1).max(MAX_CHARS),
-  language: z.string(),
 });
 
 export type GeneratedQuestion = {
@@ -80,15 +79,14 @@ export async function POST(request: Request) {
 
   const parsed = generateSchema.safeParse(body);
 
-  if (!parsed.success || !isLanguage(parsed.data.language)) {
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "Paste some code and pick a language." },
+      { error: "Paste some code first." },
       { status: 400 },
     );
   }
 
   const code = parsed.data.code.replace(/\s+$/, "");
-  const language = parsed.data.language;
 
   if (code.length === 0) {
     return NextResponse.json(
@@ -108,19 +106,16 @@ export async function POST(request: Request) {
 
   // Cache: the same code from any learner reuses verified questions.
   // Rows are copied onto a fresh user-owned snippet, so nobody ever reads
-  // another learner's record.
+  // another learner's record. The detected language travels with the cache.
   const cached = await db.query.snippets.findFirst({
-    where: and(
-      eq(snippets.codeHash, codeHash),
-      eq(snippets.language, language),
-      eq(snippets.source, "pasted"),
-    ),
+    where: and(eq(snippets.codeHash, codeHash), eq(snippets.source, "pasted")),
     with: { questions: true },
   });
 
   const cachedVerified = cached?.questions.filter((q) => q.verified) ?? [];
 
   if (cached && cachedVerified.length >= 3) {
+    const language = cached.language as Language;
     const [copy] = await db
       .insert(snippets)
       .values({
@@ -154,6 +149,7 @@ export async function POST(request: Request) {
       {
         snippetId: copy.id,
         cached: true,
+        detectedLanguage: language,
         questions: withAnswers.map((q) => ({
           ...toGenerated(q),
           correctIndex: q.correctIndex,
@@ -164,13 +160,12 @@ export async function POST(request: Request) {
   }
 
   let modelQuestions: ModelQuestion[];
+  let detected: "python" | "javascript" | "other";
 
   try {
-    modelQuestions = await generateQuestions(
-      toModelLanguage(language),
-      code,
-      REQUEST_COUNT,
-    );
+    const result = await generateQuestions(code, REQUEST_COUNT);
+    modelQuestions = result.questions;
+    detected = result.language;
   } catch (error) {
     console.error("Question generation failed", error);
     return NextResponse.json(
@@ -181,6 +176,13 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
+
+  // The model reports TypeScript as JavaScript; sniff so storage and labels
+  // can say TypeScript. The same runner checks both either way.
+  const language: Language =
+    detected === "javascript" && sniffTypeScript(code)
+      ? "typescript"
+      : detected;
 
   const [snippet] = await db
     .insert(snippets)
@@ -223,7 +225,12 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json(
-    { snippetId: snippet.id, cached: false, questions: generated },
+    {
+      snippetId: snippet.id,
+      cached: false,
+      detectedLanguage: language,
+      questions: generated,
+    },
     { status: 201 },
   );
 }

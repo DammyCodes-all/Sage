@@ -27,7 +27,6 @@ export default async function DrillPage() {
       <PageHeader
         title="Practice what you miss"
         description="A set built from the concepts you miss most. No model call, just your bank and verified questions."
-        meta={<Badge tone="accent">Phase 5: Drill</Badge>}
       />
 
       {concepts.length === 0 ? (
