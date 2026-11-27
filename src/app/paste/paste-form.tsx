@@ -48,11 +48,11 @@ type Stage =
   | "starting";
 
 const STAGE_LABEL: Record<Exclude<Stage, "idle">, string> = {
-  generating: "Reading the code and writing questions…",
-  "loading-python": "Loading Python (once per visit)…",
-  "loading-js": "Starting the JavaScript runner…",
-  verifying: "Running the code to check every answer…",
-  confirming: "Saving the verified questions…",
+  generating: "Writing your questions…",
+  "loading-python": "Getting Python ready…",
+  "loading-js": "Getting JavaScript ready…",
+  verifying: "Running the code to check the answers…",
+  confirming: "Saving your quiz…",
   starting: "Starting your quiz…",
 };
 
@@ -160,7 +160,7 @@ export function PasteForm() {
 
       if (!response.ok || !data.snippetId || !data.questions) {
         throw new Error(
-          data.error ?? "Could not generate questions. Try again.",
+          data.error ?? "Could not build questions from that code. Try again.",
         );
       }
 
@@ -188,7 +188,7 @@ export function PasteForm() {
 
       if (kept.length === 0) {
         throw new Error(
-          "Nothing the model wrote survived execution. The practice bank is the safer path.",
+          "That code did not produce any checkable questions. The practice bank is the safer path.",
           { cause: "bank-fallback" },
         );
       }
@@ -200,7 +200,7 @@ export function PasteForm() {
         body: JSON.stringify({ snippetId: data.snippetId, kept }),
       });
       if (!confirm.ok) {
-        throw new Error("Could not save the verified questions.");
+        throw new Error("Could not save your quiz.");
       }
 
       setStage("starting");

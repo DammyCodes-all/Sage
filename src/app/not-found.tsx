@@ -14,7 +14,7 @@ export default function NotFound() {
     <Container size="measure" className="py-10 sm:py-14">
       <PageHeader
         title="This page is not here"
-        description="The link may be old, or the quiz ID may belong to a different browser. Quizzes live in the browser where they were started."
+        description="The link may be old, or that quiz lives in a different browser. Quizzes only open where they were started."
       />
       <Card className="mt-8 p-5 sm:p-7">
         <h2 className="text-base font-semibold">What you can do</h2>

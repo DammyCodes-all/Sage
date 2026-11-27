@@ -124,8 +124,8 @@ export function ConsentForm() {
         <CardHeader>
           <CardTitle>About you</CardTitle>
           <CardDescription>
-            Background for the pilot analysis. Stored with your participant code
-            only.
+            Background for the study. Stored under your participant code only,
+            never your name.
           </CardDescription>
         </CardHeader>
 
@@ -194,7 +194,7 @@ export function ConsentForm() {
           <RadioCardGroup
             name="aiUseFrequency"
             legend="How often do you use AI assistants when you code?"
-            description="ChatGPT, Copilot, Gemini and similar tools. The same question used in the baseline study."
+            description="ChatGPT, Copilot, Gemini and similar tools."
             options={AI_USE_OPTIONS}
             value={aiUseFrequency}
             onChange={(value) => setAiUseFrequency(value as AiUseFrequency)}

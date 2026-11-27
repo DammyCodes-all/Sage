@@ -22,7 +22,7 @@ export default async function ConsentPage() {
     <Container size="measure" className="py-10 sm:py-14">
       <PageHeader
         title="Study notice and consent"
-        description="Read this before you start. It explains what Sage does, what is stored and what you can choose."
+        description="Read this before you start: what Sage stores, and what you can choose."
         meta={<Badge tone="accent">CSC 333, LASU</Badge>}
       />
 

@@ -15,7 +15,7 @@ const SECTIONS = [
     title: "What you will do",
     body: (
       <p>
-        Paste code, answer a short multiple-choice quiz, rate how certain you
+        Paste code, answer a short multiple-choice quiz, say how sure you
         are before each answer is revealed, and read the explanation. You may
         also practise questions and view your own progress.
       </p>
@@ -28,7 +28,8 @@ const SECTIONS = [
         <ul className="list-disc space-y-1.5 pl-5">
           <li>Your participant code and the answers you give.</li>
           <li>
-            Your certainty rating, response time and the concepts you miss.
+            How sure you said you were, response time and the concepts you
+            miss.
           </li>
           <li>
             The language of the code you paste, your level, your course and how

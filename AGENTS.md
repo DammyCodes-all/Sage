@@ -18,5 +18,6 @@ Read `prod_spec.md` before changing product behaviour; it is the source of truth
 - The model writes questions; running the code decides correctness. Never mark a generated answer verified without a runner result.
 - Learners are identified by the `sage_participant` cookie plus a recovery code. Never add names, emails or matric numbers to the schema.
 - Mobile-first: verify screens at 360px wide.
+- Learner-facing copy speaks to the learner, never about the app. No pipeline words (model, runner, harness, verified-as-process, baseline study) in UI strings; say what to do or what they are looking at. Run the humanize-writing passes on new copy: concrete words, varied rhythm, no AI tells, no significance inflation, no hedging. The Real run / Unverified honesty badges stay. No `·`, no em dash or en dash anywhere in `src`.
 - Design system: tokens in `src/app/globals.css`, primitives in `src/components/ui`, living docs in `DESIGN.md` + `/styleguide` (dev-only). Controls 6px radius, cards 14px, targets ≥40px tall, mono for code/measured values only.
 - Do not start the lecturer side (spec section 13) without explicit approval.

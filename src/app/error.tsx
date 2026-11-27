@@ -30,7 +30,7 @@ export default function RouteError({
     <Container size="measure" className="py-10 sm:py-14">
       <PageHeader
         title="Something interrupted this page"
-        description="This can be a dropped connection, a timed-out code run, or a model reply that did not parse. Nothing you answered is lost: saved answers stay saved."
+        description="Your connection may have dropped, or a code run timed out. Nothing you answered is lost."
       />
       <Card className="mt-8 p-5 sm:p-7">
         <div className="flex flex-col gap-3 sm:flex-row">

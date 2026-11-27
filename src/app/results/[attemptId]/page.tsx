@@ -87,8 +87,8 @@ export default async function ResultsPage({
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <SetNavSection section={section} />
       <PageHeader
-        title="Attempt summary"
-        description="Score, confidence against accuracy, and the concepts missed."
+        title="How you did"
+        description="Your score, how sure you felt, and what to revisit."
         meta={
           <Badge tone={gap > 10 ? "warning" : "accent"}>
             {correct} of {items.length} correct
@@ -122,8 +122,8 @@ export default async function ResultsPage({
         <Card className="mt-4 p-5 sm:p-6">
           <h2 className="text-base font-semibold">Unfinished run</h2>
           <p className="mt-1 text-small leading-6 text-muted">
-            {skippedCount} of {items.length} questions still unanswered. Open
-            the quiz again from where you stopped to finish the set.
+            {skippedCount} of {items.length} questions still unanswered. Pick
+            up where you stopped to finish the set.
           </p>
           <div className="mt-4">
             <ButtonLink href={`/quiz/${attempt.id}`} variant="secondary">

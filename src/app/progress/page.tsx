@@ -23,7 +23,7 @@ export default async function ProgressPage() {
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <PageHeader
         title="Your weak concepts"
-        description="Accuracy per concept and the confidence gap over attempts. Only you can see this page."
+        description="Your accuracy per concept, and where your confidence runs ahead of your score. Only you can see this page."
         meta={
           <Badge tone="accent">
             {totals.correct} of {totals.answered} correct
@@ -35,8 +35,8 @@ export default async function ProgressPage() {
         <Card className="mt-6 p-5 sm:p-6">
           <h2 className="text-base font-semibold">No attempts yet</h2>
           <p className="mt-1 text-small leading-6 text-muted">
-            Run the practice bank or check some pasted code first. Progress
-            appears here after your first answers.
+            Try the practice bank or check some pasted code first. Your
+            progress lands here after your first answers.
           </p>
         </Card>
       ) : (
@@ -44,7 +44,8 @@ export default async function ProgressPage() {
           <Card className="mt-6 p-5 sm:p-6">
             <h2 className="text-base font-semibold">By concept</h2>
             <p className="mt-1 text-small text-muted">
-              Weakest first. Gap is confidence minus accuracy.
+              Weakest first. A positive gap means you felt surer than you
+              scored.
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[420px] text-small">

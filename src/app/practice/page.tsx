@@ -25,7 +25,7 @@ export default async function PracticePage() {
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <PageHeader
         title="The practice bank"
-        description="Ten Python questions from the baseline study. One question at a time, a certainty rating before every reveal, then a score and confidence gap at the end."
+        description="Ten Python questions. One at a time: answer, say how sure you are, then see the answer explained. Score and confidence at the end."
       />
 
       <Card className="mt-8 p-5 sm:p-7">

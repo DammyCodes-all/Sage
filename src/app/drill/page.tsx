@@ -26,16 +26,15 @@ export default async function DrillPage() {
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
       <PageHeader
         title="Practice what you miss"
-        description="A set built from the concepts you miss most. No model call, just your bank and verified questions."
+        description="Questions picked from what you have missed. Every answer checked by running the code."
       />
 
       {concepts.length === 0 ? (
         <Card className="mt-6 p-5 sm:p-6">
           <h2 className="text-base font-semibold">Nothing to drill yet</h2>
           <p className="mt-1 text-small leading-6 text-muted">
-            Answer a few quizzes first. Drill needs misses to work with, and
-            right now every answered question is correct or nothing is answered
-            yet.
+            Answer some questions first. Drill builds on the ones you miss,
+            and you have not missed any yet.
           </p>
         </Card>
       ) : (

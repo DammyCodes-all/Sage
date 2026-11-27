@@ -48,7 +48,7 @@ export default async function RestorePage() {
           href="/consent"
           className="font-medium text-accent underline-offset-4 hover:underline"
         >
-          Start a new participant record
+          Start fresh with a new code
         </Link>
         .
       </p>

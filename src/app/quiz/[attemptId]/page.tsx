@@ -69,7 +69,7 @@ export default async function QuizPage({
       <SetNavSection section={section} />
       <PageHeader
         title="Check your understanding"
-        description="Answer, then rate how sure you are before each reveal."
+        description="Answer, then say how sure you are before you see the answer."
       />
       <div className="mt-8">
         <QuizRunner
