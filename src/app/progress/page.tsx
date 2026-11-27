@@ -111,6 +111,24 @@ export default async function ProgressPage() {
               </table>
             </div>
           </Card>
+
+          <Card className="mt-4 p-5 sm:p-6">
+            <h2 className="text-base font-semibold">Your data</h2>
+            <p className="mt-1 text-small leading-6 text-muted">
+              Download every answer you have given as a CSV file: attempt,
+              concept, certainty, correctness and time per question. Only your
+              rows, nothing from other learners.
+            </p>
+            <div className="mt-4">
+              <a
+                href="/api/export"
+                download="sage-responses.csv"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-control border border-border bg-surface px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out-quart hover:border-accent/35 hover:bg-surface-muted focus-visible:ring-[3px] focus-visible:ring-accent/30 focus-visible:outline-none"
+              >
+                Download my responses (CSV)
+              </a>
+            </div>
+          </Card>
         </>
       )}
     </Container>
