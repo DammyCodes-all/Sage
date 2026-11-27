@@ -21,6 +21,7 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Markdown } from "@/components/ui/markdown";
 import { NavLink } from "@/components/ui/nav-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
@@ -546,6 +547,22 @@ export default async function StyleguidePage() {
                 </Badge>
               }
             />
+          </Demo>
+
+          <Demo
+            title="Markdown"
+            description="Prompts and explanations render light markdown: bold, italic and inline code. Options stay plain text."
+          >
+            <div className="max-w-xl rounded-xl border border-border bg-surface p-4 sm:p-5">
+              <Markdown
+                text="What does `find_max` print for `[4, 9, 2]`? **Read** the loop before answering."
+                className="text-sm font-medium"
+              />
+              <Markdown
+                text="`largest` starts at the first element and updates whenever a *larger* element `n` is found."
+                className="mt-3 text-sm leading-7 text-muted"
+              />
+            </div>
           </Demo>
 
           <Demo

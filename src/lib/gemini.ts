@@ -78,7 +78,8 @@ function buildPrompt(language: string, code: string, count: number): string {
     `- "stdin" is the standard input the run gets (empty string when it reads no input).`,
     `- "harness" is appended before running (empty string for a plain run).`,
     `- Bug questions also give "fixed_code" (the corrected program) and "claimed_fixed_stdout" (its exact output for the same stdin and harness). The fixed output must differ from the buggy output.`,
-    "- Explanations are one or two sentences, plain language, no markdown.",
+    "- Prompts and explanations may use light markdown (bold, italic, `inline code`) to name code precisely. No headings, no fenced code blocks, no lists, no raw HTML.",
+    "- Options are exact program outputs as plain text, never markdown: the runner matches them character-for-character against the real run.",
     "Return JSON only, matching this shape:",
     '{"language": "python|javascript|other", "questions": [{"type": "output|bug", "concept": "...", "prompt": "...", "options": ["...", "...", "...", "..."], "proposed_correct": 0, "explanation": "...", "stdin": "", "harness": "", "claimed_stdout": "...", "fixed_code": "...", "claimed_fixed_stdout": "..."}]}',
   ].join("\n");

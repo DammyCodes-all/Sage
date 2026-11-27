@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { ConfidenceScale } from "@/components/ui/confidence-scale";
+import { Markdown } from "@/components/ui/markdown";
 import { getConcept } from "@/lib/concepts";
 import type { QuizQuestion } from "@/lib/quiz";
 import { cn } from "@/lib/cn";
@@ -136,7 +137,7 @@ export function QuizRunner({
         />
       </div>
 
-      <p className="mt-5 text-base font-medium">{item.prompt}</p>
+      <Markdown text={item.prompt} className="mt-5 text-base font-medium" />
 
       <div role="group" aria-label="Answer options" className="mt-3 grid gap-2">
         {item.options.map((option, optionIndex) => {
@@ -160,7 +161,7 @@ export function QuizRunner({
               onClick={() => setChosen(optionIndex)}
               aria-pressed={selected}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left text-sm transition-colors duration-150 ease-out-quart",
+                "flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-3 text-left text-sm transition-colors duration-150 ease-out-quart",
                 "focus-visible:ring-[3px] focus-visible:ring-accent/30 focus-visible:outline-none",
                 "disabled:cursor-default",
                 answered === null &&
@@ -188,7 +189,7 @@ export function QuizRunner({
               >
                 {LETTERS[optionIndex]}
               </span>
-              <span className="min-w-0 flex-1 font-mono text-[13px]">
+              <span className="min-w-0 flex-1 font-mono text-[13px] break-words">
                 {option}
               </span>
             </button>
@@ -197,49 +198,50 @@ export function QuizRunner({
       </div>
 
       {answered === null ? (
-        <div className="mt-5 rounded-xl border border-border bg-surface p-4 sm:p-5">
-          <ConfidenceScale
-            legend="How sure are you? Rate before you submit."
-            value={certainty}
-            onChange={setCertainty}
-          />
-          {error ? (
-            <Alert tone="danger" className="mt-3">
-              {error}
-            </Alert>
-          ) : null}
-          <Button
-            type="button"
-            onClick={handleSubmit}
-            loading={submitting}
-            disabled={!canSubmit}
-            className="mt-4 w-full sm:w-auto"
-          >
-            {submitting ? "Saving…" : "Submit answer"}
-          </Button>
-          {!canSubmit && !submitting ? (
-            <p className="mt-2 text-xs text-muted">
-              Pick an option and a certainty rating to submit.
-            </p>
-          ) : null}
-        </div>
+        <>
+          <div className="mt-5 rounded-xl border border-border bg-surface p-4 sm:p-5">
+            <ConfidenceScale
+              legend="How sure are you? Rate before you submit."
+              value={certainty}
+              onChange={setCertainty}
+            />
+            {error ? (
+              <Alert tone="danger" className="mt-3">
+                {error}
+              </Alert>
+            ) : null}
+          </div>
+          <div className="mt-4 flex justify-end">
+            <Button
+              type="button"
+              onClick={handleSubmit}
+              loading={submitting}
+              disabled={!canSubmit}
+              className="w-full sm:w-auto"
+            >
+              {submitting ? "Saving…" : "Submit answer"}
+            </Button>
+          </div>
+        </>
       ) : (
-        <div
-          className={cn(
-            "mt-5 rounded-xl border p-4 sm:p-5",
-            answered.isCorrect
-              ? "border-accent/30 bg-accent-soft"
-              : "border-danger/30 bg-danger-soft",
-          )}
-        >
-          <Badge tone={answered.isCorrect ? "accent" : "danger"} dot>
-            {answered.isCorrect ? "Correct" : "Not quite"}
-          </Badge>
-          <p className="mt-2 text-sm leading-6">{answered.explanation}</p>
-          <p className="mt-2 text-xs text-muted">
-            Certainty {answered.certainty} of 4, recorded before the reveal.
-          </p>
-          <div className="mt-4">
+        <>
+          <div
+            className={cn(
+              "mt-5 rounded-xl border p-4 sm:p-5",
+              answered.isCorrect
+                ? "border-accent/30 bg-accent-soft"
+                : "border-danger/30 bg-danger-soft",
+            )}
+          >
+            <Badge tone={answered.isCorrect ? "accent" : "danger"} dot>
+              {answered.isCorrect ? "Correct" : "Not quite"}
+            </Badge>
+            <Markdown
+              text={answered.explanation}
+              className="mt-3 text-sm leading-7"
+            />
+          </div>
+          <div className="mt-4 flex justify-end">
             {isLast ? (
               <Button
                 type="button"
@@ -258,7 +260,7 @@ export function QuizRunner({
               </Button>
             )}
           </div>
-        </div>
+        </>
       )}
     </div>
   );

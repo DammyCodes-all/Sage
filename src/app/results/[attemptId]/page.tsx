@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { CalibrationBar } from "@/components/ui/calibration-bar";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
+import { Markdown } from "@/components/ui/markdown";
 import { PageHeader } from "@/components/ui/page-header";
 import { getConcept } from "@/lib/concepts";
 import { db } from "@/lib/db";
@@ -152,7 +153,7 @@ export default async function ResultsPage({
                   <Badge tone="neutral">Skipped</Badge>
                 )}
               </div>
-              <p className="mt-2 text-sm font-medium">{item.prompt}</p>
+              <Markdown text={item.prompt} className="mt-2 text-sm font-medium" />
               <p className="mt-1 font-mono text-xs text-muted">
                 {getConcept(item.concept).label}
                 {row ? `, certainty ${row.certainty} of 4` : null}

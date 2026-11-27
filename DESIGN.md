@@ -230,6 +230,14 @@ The body is JetBrains Mono at 13px with muted line numbers. Highlighting is
 computed server-side and passed in as HTML so quiz questions render without
 shipping a highlighter to the browser.
 
+### Markdown
+
+Question prompts and explanations render light markdown (bold, italic,
+inline code, links, lists) through a shared `Markdown` component; raw HTML
+never parses, so author markup cannot inject scripts. Answer options stay
+plain text on purpose: they are literal program outputs the runner matches
+exactly, so markup there would corrupt verification.
+
 ### Calibration Bar
 
 Two horizontal bars on the same 0–100 scale: amber for felt confidence, sage for measured accuracy. Values are mono. Bars draw once on first paint and respect reduced motion.
