@@ -14,6 +14,12 @@ import { getGeminiConfig } from "./env";
  * a different function call per question, or empty for a plain run.
  * `stdin` covers programs that read input. Errors count as output:
  * when the run throws, `claimed_stdout` is the error text.
+ *
+ * `scope` keeps questions readable when the run is long. "full" asks
+ * about the whole output; "last-line" asks about the final line only
+ * (what a new call prints or returns), with single-line options. The
+ * runner still checks the FULL claimed output against the real run,
+ * then takes the correct answer from the last line.
  */
 const modelQuestionSchema = z
   .object({
@@ -25,6 +31,7 @@ const modelQuestionSchema = z
     explanation: z.string().min(1).max(1500),
     stdin: z.string().max(500),
     harness: z.string().max(500),
+    scope: z.enum(["full", "last-line"]).default("full"),
     claimed_stdout: z.string().max(2000),
     fixed_code: z.string().max(6000).optional(),
     claimed_fixed_stdout: z.string().max(2000).optional(),
@@ -65,7 +72,8 @@ function buildPrompt(code: string, count: number): string {
     `- Prompts must ask about the actual run, never hypotheticals. Do not write suppose, what if, incorrectly changed, would have, should have. Ask what this run prints, what this call returns, what error this run throws.`,
     `- Prompts never say the word "harness": that is an internal name learners never see. When the harness is non-empty, phrase it as an extra line running after the code shown, with the harness in inline code. When the harness is empty, ask plainly what the run prints.`,
     `- Every question must exercise a different run: no two questions share the same stdin and harness, and never repeat a prompt or an option set.`,
-    `- Every question has exactly 4 options. Options are candidates for the FULL run output in exactly the same shape as claimed_stdout (base output plus harness output combined, e.g. "59\\n-1"), never just the harness part. Each option must be plausible; errors are options too, as their message text.`,
+    `- Every question has exactly 4 options. "full" scope: options are candidates for the FULL run output in exactly the same shape as claimed_stdout (base output plus harness output combined, e.g. "59\\n-1"), never just the harness part. "last-line" scope: options are single lines, candidates for the final line of the run only. Each option must be plausible; errors are options too, as their message text.`,
+    `- "scope" picks the question shape. Use "full" when the whole run output stays short (one or two lines): ask what the run prints. Use "last-line" when the base program already prints two or more lines: ask what the final line prints or what the extra call returns, e.g. "What does the final line print when the extra line \`print(total([0]))\` runs after the code above?" Never mix: "full" scope needs full-output options, "last-line" scope needs single-line options.`,
     `- Exactly one concept tag per question from: ${CONCEPT_LIST}.`,
     `- "stdin" is the standard input the run gets (empty string when it reads no input).`,
     `- "harness" is appended before running (empty string for a plain run).`,
@@ -73,7 +81,7 @@ function buildPrompt(code: string, count: number): string {
     "- Prompts and explanations may use light markdown (bold, italic, `inline code`) to name code precisely. No headings, no fenced code blocks, no lists, no raw HTML.",
     "- Options are exact FULL run outputs as plain text, never markdown: the runner matches them character-for-character against the real run, so a harness-only fragment never matches.",
     "Return JSON only, matching this shape:",
-    '{"language": "python|javascript|other", "questions": [{"type": "output|bug", "concept": "...", "prompt": "...", "options": ["...", "...", "...", "..."], "proposed_correct": 0, "explanation": "...", "stdin": "", "harness": "", "claimed_stdout": "...", "fixed_code": "...", "claimed_fixed_stdout": "..."}]}',
+    '{"language": "python|javascript|other", "questions": [{"type": "output|bug", "concept": "...", "prompt": "...", "options": ["...", "...", "...", "..."], "proposed_correct": 0, "explanation": "...", "stdin": "", "harness": "", "scope": "full|last-line", "claimed_stdout": "...", "fixed_code": "...", "claimed_fixed_stdout": "..."}]}',
   ].join("\n");
 }
 

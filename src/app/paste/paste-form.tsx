@@ -32,6 +32,7 @@ type GeneratedQuestion = {
   explanation: string;
   stdin: string;
   harness: string;
+  scope?: "full" | "last-line";
   claimedStdout: string;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
@@ -109,10 +110,18 @@ export function PasteForm() {
     // distinct answers (two identical options means two keys are right),
     // no two questions may exercise the same run, or the quiz feels
     // like the same question twice, and our internal word "harness"
-    // must never reach the learner.
+    // must never reach the learner. A "last-line" question earns short
+    // options only: multi-line options there mean the scope was misused.
     const seenRuns = new Set<string>();
     for (const question of questions) {
       if (/harness/i.test(question.prompt)) continue;
+      if (
+        question.scope === "last-line" &&
+        question.options.some((option) =>
+          normalizeOutput(option).includes("\n"),
+        )
+      )
+        continue;
       const verdict =
         runner === "python"
           ? await verifyQuestion({ ...question, code: snippetCode })

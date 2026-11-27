@@ -116,7 +116,8 @@ export type JSVerdict = { keep: true; correctIndex: number } | { keep: false };
 /**
  * Execution decides, the same rule as Python. The correct option is the
  * one that equals the real stdout. Bug questions also run the fixed code
- * and keep only diverging pairs.
+ * and keep only diverging pairs. "last-line" scope checks the FULL claim
+ * against the FULL run, then answers from the final line.
  */
 export async function verifyJSQuestion(question: {
   code: string;
@@ -125,6 +126,7 @@ export async function verifyJSQuestion(question: {
   options: string[];
   stdin: string;
   harness: string;
+  scope?: "full" | "last-line";
   claimedStdout: string;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
@@ -153,8 +155,13 @@ export async function verifyJSQuestion(question: {
     return { keep: false };
   }
 
+  const targetOutput =
+    question.scope === "last-line"
+      ? (normalizeOutput(actualOutput).split("\n").pop() ?? "")
+      : actualOutput;
+
   const correctIndex = question.options.findIndex(
-    (option) => normalizeOutput(option) === normalizeOutput(actualOutput),
+    (option) => normalizeOutput(option) === normalizeOutput(targetOutput),
   );
 
   if (correctIndex === -1) return { keep: false };

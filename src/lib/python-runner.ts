@@ -177,6 +177,9 @@ export type Verdict = { keep: true; correctIndex: number } | { keep: false };
  * Execution decides. The correct option is the one that equals the real
  * stdout. For bugs, the fixed program must also run, match its claimed
  * output, and differ from the buggy one, proving the bug is real.
+ * With "last-line" scope the FULL claim must still match the FULL run;
+ * the correct answer is then taken from its final line, so learners get
+ * short options on long runs without losing verification.
  */
 export async function verifyQuestion(question: {
   code: string;
@@ -184,6 +187,7 @@ export async function verifyQuestion(question: {
   options: string[];
   stdin: string;
   harness: string;
+  scope?: "full" | "last-line";
   claimedStdout: string;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
@@ -211,8 +215,13 @@ export async function verifyQuestion(question: {
     return { keep: false };
   }
 
+  const targetOutput =
+    question.scope === "last-line"
+      ? (normalizeOutput(actualOutput).split("\n").pop() ?? "")
+      : actualOutput;
+
   const correctIndex = question.options.findIndex(
-    (option) => normalizeOutput(option) === normalizeOutput(actualOutput),
+    (option) => normalizeOutput(option) === normalizeOutput(targetOutput),
   );
 
   if (correctIndex === -1) return { keep: false };
