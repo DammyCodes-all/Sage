@@ -321,6 +321,8 @@ export default async function HomePage() {
               className="mt-6"
               confidence={90}
               accuracy={64}
+              confidenceLabel="How sure learners felt"
+              accuracyLabel="How well they scored"
               confidenceValue="3.60 / 4"
               accuracyValue="6.40 / 10"
             />

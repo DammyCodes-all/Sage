@@ -574,15 +574,10 @@ export default async function StyleguidePage() {
 
           <Demo
             title="Calibration bar"
-            description="Confidence against accuracy on the same scale. Amber is felt certainty; sage is measured accuracy."
+            description="Confidence against accuracy on the same 0 to 100 scale. Amber is felt certainty; sage is measured accuracy."
           >
             <div className="max-w-md rounded-xl border border-border bg-surface p-5">
-              <CalibrationBar
-                confidence={90}
-                accuracy={64}
-                confidenceValue="3.60 / 4"
-                accuracyValue="6.40 / 10"
-              />
+              <CalibrationBar confidence={90} accuracy={64} />
             </div>
           </Demo>
 

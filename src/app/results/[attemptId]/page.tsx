@@ -92,23 +92,13 @@ export default async function ResultsPage({
       />
 
       <Card className="mt-8 p-5 sm:p-7">
-        <p className="font-mono text-4xl font-semibold tracking-tight">
-          {correct}
-          <span className="text-lg text-muted">/{items.length}</span>
-        </p>
-        <CalibrationBar
-          className="mt-5"
-          confidence={rescaled}
-          accuracy={accuracy}
-          confidenceValue={`${avgCertainty.toFixed(2)} / 4`}
-          accuracyValue={`${correct} / ${items.length}`}
-        />
-        <p className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
+        <CalibrationBar confidence={rescaled} accuracy={accuracy} />
+        <p className="mt-4 border-t border-border pt-3 text-small leading-6 text-foreground">
           {gap > 0
-            ? `Confidence ran ${gap} points above accuracy. That gap is the signal: revisit the concepts below.`
+            ? `Your confidence ran ${gap} points above your score. That gap is the signal: read the explanations below.`
             : gap < 0
-              ? `Accuracy ran ${Math.abs(gap)} points above confidence. You knew more than you felt.`
-              : "Confidence and accuracy lined up exactly on this run."}
+              ? `Your score ran ${Math.abs(gap)} points above your confidence. You knew more than you felt.`
+              : "Your confidence matched your score exactly on this run."}
         </p>
       </Card>
 

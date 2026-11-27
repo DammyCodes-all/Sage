@@ -13,18 +13,16 @@ type CalibrationBarProps = {
 export function CalibrationBar({
   confidence,
   accuracy,
-  confidenceLabel = "How sure learners felt",
-  accuracyLabel = "How well they scored",
+  confidenceLabel = "Your confidence",
+  accuracyLabel = "Your score",
   confidenceValue,
   accuracyValue,
   className,
 }: CalibrationBarProps) {
-  const gap = Math.round(confidence - accuracy);
-
   return (
     <div
       role="img"
-      aria-label={`${confidenceLabel}: ${confidence}%. ${accuracyLabel}: ${accuracy}%. Gap: ${gap} percentage points.`}
+      aria-label={`${confidenceLabel}: ${confidence}%. ${accuracyLabel}: ${accuracy}%.`}
       className={cn("min-w-0", className)}
     >
       <div className="space-y-4">
@@ -61,22 +59,6 @@ export function CalibrationBar({
             />
           </div>
         </div>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-3">
-        <span className="text-xs text-muted">The gap</span>
-        <span className="font-mono text-xs font-semibold text-foreground">
-          {gap > 0 ? "+" : ""}
-          {gap} points
-        </span>
-      </div>
-
-      <div className="mt-2 flex justify-between font-mono text-[10px] text-muted">
-        <span>0</span>
-        <span>25</span>
-        <span>50</span>
-        <span>75</span>
-        <span>100</span>
       </div>
     </div>
   );
