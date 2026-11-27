@@ -226,6 +226,7 @@ export function QuizRunner({
       ) : (
         <>
           <div
+            role="status"
             className={cn(
               "mt-5 rounded-xl border p-4 sm:p-5",
               answered.isCorrect

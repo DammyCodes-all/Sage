@@ -83,7 +83,7 @@ Done when: Drill builds from a learner's misses; Progress shows weak concepts + 
 ## 6. Polish + deploy + test
 
 - [x] 360px pass on every learner route, no console or network errors
-- [x] Error/empty/loading states: failed generate, worker timeout, lost cookie, bad attempt ID
+- [x] Error/empty/loading states: failed generate, worker timeout, lost cookie, bad attempt ID (global `loading.tsx` removed: it turned the signed-out 307 into a 200 shell; per-route loading states stay)
 - [x] Keyboard quiz flow, visible focus, contrast, reduced-motion respected
 - [x] First screen under 3s on mobile data; Pyodide stays lazy
 - [ ] Vercel + Turso envs (`DATABASE_URL`, `TURSO_AUTH_TOKEN`, real `RECOVERY_HASH_PEPPER`) — deferred, user deploys on their own

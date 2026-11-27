@@ -108,6 +108,8 @@ ctx.onmessage = async (event) => {
           "    if event == 'line' and frame.f_code.co_filename == '<sage>':",
           "        _snap = {}",
           "        for _k, _v in frame.f_locals.items():",
+          "            if _k.startswith('__'):",
+          "                continue",
           "            try:",
           "                _s = repr(_v)",
           "            except Exception:",

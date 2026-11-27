@@ -30,7 +30,7 @@ their own phone. Log every failure, even if the tester recovers.
 
 | Tester | Phone and browser | Date | Tasks passed | Failures |
 | ------ | ----------------- | ---- | ------------ | -------- |
-| 1 (self, pre-deploy) | | | 1-7, device checks | see log |
+| 1 (self, pre-deploy) | 360px emulated mobile Chrome, reduced motion on | 2026-11-27 | 1-7, device checks (paste generate needs the model key at deploy time) | see log |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
@@ -42,7 +42,9 @@ Done when all five finish every task unaided. Testers 2-5 run after deploy.
 
 | Date | Tester | Task | What happened | Fix or follow-up |
 | ---- | ------ | ---- | ------------- | ---------------- |
-| | | | | |
+| 2026-11-27 | 1 | cookie gate | `src/app/loading.tsx` turned the signed-out 307 into a 200 shell, failing the smoke gate | Deleted the global `loading.tsx`; per-route loading states stay. Verified gate back to 307 plus smoke green |
+| 2026-11-27 | 1 | results copy | Partially answered quiz showed "Clean run / Every question correct" | Results now shows "Unfinished run" plus a continue link unless every question is answered correctly |
+| 2026-11-27 | 1 | trace noise | "What changed" showed `__name__` and `__builtins__` | Worker tracer skips dunder names; verified "no locals alive here" on step 1 |
 
 ## Direct DB query (research team, all learners)
 

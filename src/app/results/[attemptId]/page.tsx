@@ -69,6 +69,7 @@ export default async function ResultsPage({
         .map((item) => item.concept),
     ),
   ];
+  const skippedCount = items.filter((item) => !byQuestion.get(item.id)).length;
 
   const traceRow = await db.query.questions.findFirst({
     where: eq(questions.id, items[0].id),
@@ -117,6 +118,19 @@ export default async function ResultsPage({
                 {getConcept(id).label}
               </Badge>
             ))}
+          </div>
+        </Card>
+      ) : skippedCount > 0 ? (
+        <Card className="mt-4 p-5 sm:p-6">
+          <h2 className="text-base font-semibold">Unfinished run</h2>
+          <p className="mt-1 text-small leading-6 text-muted">
+            {skippedCount} of {items.length} questions still unanswered. Open
+            the quiz again from where you stopped to finish the set.
+          </p>
+          <div className="mt-4">
+            <ButtonLink href={`/quiz/${attempt.id}`} variant="secondary">
+              Continue the quiz
+            </ButtonLink>
           </div>
         </Card>
       ) : (

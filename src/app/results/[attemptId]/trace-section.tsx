@@ -266,7 +266,7 @@ function PythonStepper({
           )}
           {output ? (
             <p className="mt-3 border-t border-border/60 pt-2 font-mono text-xs">
-              <span className="text-muted">printed so far: </span>
+              <span className="text-muted">program printed: </span>
               {output.split("\n")[0]?.slice(0, 80) ?? ""}
             </p>
           ) : null}
