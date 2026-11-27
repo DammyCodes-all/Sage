@@ -217,9 +217,9 @@ Controls are slightly rounded (6px); cards are soft rectangles (14px); pills are
 
 ### Navigation
 
-- **Style:** Header is sticky with a paper blur; tabs sit on a surface-muted track.
-- **Active:** The active route is the only item with a surface fill and extra-small shadow; inactive items are muted text.
-- **Mobile:** Horizontal scroll tab row with 36px tall items; no hamburger.
+- **Style:** Slim sticky utility header (wordmark left, identity right, paper blur). App navigation lives outside the header: sidebar on desktop, bottom tab bar on mobile.
+- **Desktop:** Vertical sidebar with icon + label rows, 40px tall, 6px radius. The active route is the only item with an accent-soft fill and accent text; inactive items are muted text.
+- **Mobile:** Fixed bottom tab bar with four equal tabs (icon + 11px label, 56px targets) and a top indicator on the active tab; a spacer keeps the footer clear. No hamburger, no header scroll row.
 
 ### Code Block
 

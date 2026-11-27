@@ -68,6 +68,10 @@ export function PasteForm() {
   const lineCount = code === "" ? 0 : code.split("\n").length;
   const overLimit = lineCount > MAX_LINES;
   const busy = stage !== "idle";
+  // Progressive disclosure: the counter and the button only matter once
+  // there is something to check. An error keeps them visible too, so its
+  // recovery link never vanishes while it still applies.
+  const showActions = code.trim().length > 0 || error !== null;
 
   async function startAttempt(snippetId: string) {
     const response = await fetch("/api/attempts", {
@@ -211,9 +215,11 @@ export function PasteForm() {
             id="code"
             label="Paste the code"
             hint={
-              overLimit
-                ? `Too long: ${lineCount} of about ${MAX_LINES} lines`
-                : `${lineCount} of about ${MAX_LINES} lines`
+              !showActions
+                ? undefined
+                : overLimit
+                  ? `Too long: ${lineCount} of about ${MAX_LINES} lines`
+                  : `${lineCount} of about ${MAX_LINES} lines`
             }
             error={
               overLimit ? `Keep it to about ${MAX_LINES} lines.` : undefined
@@ -229,7 +235,9 @@ export function PasteForm() {
               className="font-mono text-[13px]"
               aria-invalid={overLimit || undefined}
               aria-describedby={fieldDescribedBy("code", {
-                hint: `${lineCount} of about ${MAX_LINES} lines`,
+                hint: showActions
+                  ? `${lineCount} of about ${MAX_LINES} lines`
+                  : undefined,
                 error: overLimit ? "Too long" : undefined,
               })}
             />
@@ -246,23 +254,25 @@ export function PasteForm() {
             </Alert>
           ) : null}
 
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="submit"
-                loading={busy}
-                disabled={busy || code.trim().length === 0 || overLimit}
-                className="w-full sm:w-auto"
-              >
-                {busy
-                  ? STAGE_LABEL[stage as Exclude<Stage, "idle">]
-                  : "Check this code"}
-              </Button>
-              {detected && busy ? (
-                <Badge tone="neutral">Detected {LANGUAGE_LABELS[detected]}</Badge>
-              ) : null}
+          {showActions ? (
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="submit"
+                  loading={busy}
+                  disabled={busy || code.trim().length === 0 || overLimit}
+                  className="w-full sm:w-auto"
+                >
+                  {busy
+                    ? STAGE_LABEL[stage as Exclude<Stage, "idle">]
+                    : "Check this code"}
+                </Button>
+                {detected && busy ? (
+                  <Badge tone="neutral">Detected {LANGUAGE_LABELS[detected]}</Badge>
+                ) : null}
+              </div>
             </div>
-          </div>
+          ) : null}
         </CardContent>
       </Card>
     </form>

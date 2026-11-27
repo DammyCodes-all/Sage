@@ -4,9 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
-import { SiteNav } from "@/components/site-nav";
 import { shortParticipantCode } from "@/lib/identity";
 import { getCurrentProfile } from "@/lib/participant";
+
+/**
+ * Slim utility bar: wordmark on the left, identity on the right. App
+ * navigation lives in the sidebar (desktop) and bottom tab bar (mobile),
+ * not here.
+ */
 
 export async function SiteHeader() {
   const profile = await getCurrentProfile();
@@ -15,8 +20,6 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
       <Container className="flex h-14 items-center justify-between gap-4">
         <Logo />
-
-        <div className="hidden md:flex">{profile ? <SiteNav /> : null}</div>
 
         <div className="flex items-center gap-2">
           {profile ? (
@@ -40,14 +43,6 @@ export async function SiteHeader() {
           )}
         </div>
       </Container>
-
-      {profile ? (
-        <div className="border-t border-border md:hidden">
-          <Container className="overflow-x-auto py-1.5">
-            <SiteNav />
-          </Container>
-        </div>
-      ) : null}
     </header>
   );
 }

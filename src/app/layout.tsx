@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 
+import { MobileTabBar, SidebarNav } from "@/components/app-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getCurrentProfile } from "@/lib/participant";
 
 import "./globals.css";
 
@@ -35,7 +37,9 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const profile = await getCurrentProfile();
+
   return (
     <html
       lang="en"
@@ -47,10 +51,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
+        <div className="flex flex-1">
+          {profile ? <SidebarNav /> : null}
+          <main id="main-content" className="min-w-0 flex-1">
+            {children}
+          </main>
+        </div>
         <SiteFooter />
+        {/* Spacer so the fixed mobile tab bar never covers the footer. */}
+        {profile ? (
+          <div
+            aria-hidden
+            className="h-[calc(68px+env(safe-area-inset-bottom))] md:hidden"
+          />
+        ) : null}
+        {profile ? <MobileTabBar /> : null}
       </body>
     </html>
   );
