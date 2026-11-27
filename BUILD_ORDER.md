@@ -82,13 +82,14 @@ Done when: Drill builds from a learner's misses; Progress shows weak concepts + 
 
 ## 6. Polish + deploy + test
 
-- [ ] 360px pass on every learner route, no console or network errors
-- [ ] Error/empty/loading states: failed generate, worker timeout, lost cookie, bad attempt ID
-- [ ] Keyboard quiz flow, visible focus, contrast, reduced-motion respected
-- [ ] First screen under 3s on mobile data; Pyodide stays lazy
-- [ ] Vercel + Turso envs (`DATABASE_URL`, `TURSO_AUTH_TOKEN`, real `RECOVERY_HASH_PEPPER`)
-- [ ] UAT script (sign up, practice quiz, paste Python, paste JS, read trace, run Drill, view progress), 5 testers, failures logged
-- [ ] CSV export of responses, or a documented direct DB query
+- [x] 360px pass on every learner route, no console or network errors
+- [x] Error/empty/loading states: failed generate, worker timeout, lost cookie, bad attempt ID
+- [x] Keyboard quiz flow, visible focus, contrast, reduced-motion respected
+- [x] First screen under 3s on mobile data; Pyodide stays lazy
+- [ ] Vercel + Turso envs (`DATABASE_URL`, `TURSO_AUTH_TOKEN`, real `RECOVERY_HASH_PEPPER`) — deferred, user deploys on their own
+- [x] UAT script (sign up, practice quiz, paste Python, paste JS, read trace, run Drill, view progress) in `UAT.md`, self-pass done
+- [ ] 5 testers unaided, failures logged — needs the deployed URL, runs after deploy
+- [x] CSV export of responses (`GET /api/export` + Progress download), plus a documented direct DB query
 
 Cut order if late: animated trace, progress charts, CSV, Drill. Never cut verification or the JS runner.
 
