@@ -68,9 +68,9 @@ export function PasteForm() {
   const lineCount = code === "" ? 0 : code.split("\n").length;
   const overLimit = lineCount > MAX_LINES;
   const busy = stage !== "idle";
-  // Progressive disclosure: the counter and the button only matter once
-  // there is something to check. An error keeps them visible too, so its
-  // recovery link never vanishes while it still applies.
+  // The line counter only matters once there is something to count.
+  // An error keeps it visible too, so its recovery link never vanishes
+  // while it still applies.
   const showActions = code.trim().length > 0 || error !== null;
 
   async function startAttempt(snippetId: string) {
@@ -254,25 +254,23 @@ export function PasteForm() {
             </Alert>
           ) : null}
 
-          {showActions ? (
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  type="submit"
-                  loading={busy}
-                  disabled={busy || code.trim().length === 0 || overLimit}
-                  className="w-full sm:w-auto"
-                >
-                  {busy
-                    ? STAGE_LABEL[stage as Exclude<Stage, "idle">]
-                    : "Check this code"}
-                </Button>
-                {detected && busy ? (
-                  <Badge tone="neutral">Detected {LANGUAGE_LABELS[detected]}</Badge>
-                ) : null}
-              </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="submit"
+                loading={busy}
+                disabled={busy || code.trim().length === 0 || overLimit}
+                className="w-full sm:w-auto"
+              >
+                {busy
+                  ? STAGE_LABEL[stage as Exclude<Stage, "idle">]
+                  : "Check this code"}
+              </Button>
+              {detected && busy ? (
+                <Badge tone="neutral">Detected {LANGUAGE_LABELS[detected]}</Badge>
+              ) : null}
             </div>
-          ) : null}
+          </div>
         </CardContent>
       </Card>
     </form>
