@@ -16,6 +16,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { highlightCodeToHtml } from "@/lib/code-highlight";
+import { shortParticipantCode } from "@/lib/identity";
 import { getCurrentProfile } from "@/lib/participant";
 
 const HERO_CODE = `def total(scores):
@@ -115,8 +116,12 @@ export default async function HomePage() {
           {profile ? (
             <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
               Signed in as
-              <Badge tone="neutral" className="font-mono text-[10px]">
-                {profile.participantCode}
+              <Badge
+                tone="neutral"
+                title={profile.participantCode}
+                className="font-mono text-[10px]"
+              >
+                {shortParticipantCode(profile.participantCode)}
               </Badge>
               Keep your recovery code safe.
             </p>

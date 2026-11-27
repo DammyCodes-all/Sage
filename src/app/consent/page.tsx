@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
+import { shortParticipantCode } from "@/lib/identity";
 import { getCurrentProfile } from "@/lib/participant";
 
 import { ConsentForm } from "./consent-form";
@@ -32,9 +33,20 @@ export default async function ConsentPage() {
           </h2>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-small leading-6 text-muted">
             This browser is signed in as
-            <Badge tone="neutral" className="font-mono text-[10px]">
-              {profile.participantCode}
+            <Badge
+              tone="neutral"
+              title={profile.participantCode}
+              className="font-mono text-[10px]"
+            >
+              {shortParticipantCode(profile.participantCode)}
             </Badge>
+            <span>
+              Full code on the{" "}
+              <ButtonLink href="/restore" variant="link" className="px-0">
+                restore page
+              </ButtonLink>{" "}
+              if you need to quote it.
+            </span>
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <ButtonLink href="/">Back home</ButtonLink>

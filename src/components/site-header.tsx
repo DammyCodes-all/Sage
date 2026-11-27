@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { SiteNav } from "@/components/site-nav";
+import { shortParticipantCode } from "@/lib/identity";
 import { getCurrentProfile } from "@/lib/participant";
 
 export async function SiteHeader() {
@@ -21,9 +22,10 @@ export async function SiteHeader() {
           {profile ? (
             <Badge
               tone="neutral"
+              title={profile.participantCode}
               className="max-w-[10.5rem] truncate font-mono text-[10px] tracking-[0.02em]"
             >
-              {profile.participantCode}
+              {shortParticipantCode(profile.participantCode)}
             </Badge>
           ) : (
             <>
