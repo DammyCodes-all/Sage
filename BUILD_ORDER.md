@@ -74,8 +74,8 @@ Done when: pasted JS verifies; Other is always labelled.
 
 ## 5. Trace, Drill, Progress
 
-- [x] Trace: Python variable-by-variable table; JS/Other get a labelled model walkthrough
-- [x] Drill: misses per concept, top 3 weak concepts, set from bank + verified questions, no model call unless empty
+- [x] Trace: one written walkthrough for every language, checked against the code in words
+- [x] Drill: misses per concept, top 3 weak concepts, fresh generated sets checked by running, bank fallback
 - [x] Progress: per-concept accuracy + confidence gap over attempts, learner-only queries
 - [x] Charts via Recharts, or plain table if time runs short
 
