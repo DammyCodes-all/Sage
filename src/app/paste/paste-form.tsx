@@ -115,6 +115,8 @@ export function PasteForm() {
     const seenRuns = new Set<string>();
     for (const question of questions) {
       if (/harness/i.test(question.prompt)) continue;
+      if (/extra line/i.test(question.prompt)) continue;
+      if (/final line/i.test(question.prompt)) continue;
       if (
         question.scope === "last-line" &&
         question.options.some((option) =>
