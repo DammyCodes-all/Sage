@@ -97,5 +97,5 @@ export const QUESTION_TYPE_IDS = ["output", "bug", "explain"] as const;
 export type AttemptMode = "check" | "trace" | "drill";
 export const ATTEMPT_MODE_IDS = ["check", "trace", "drill"] as const;
 
-export type SnippetSource = "pasted" | "bank";
-export const SNIPPET_SOURCE_IDS = ["pasted", "bank"] as const;
+export type SnippetSource = "pasted" | "bank" | "drill";
+export const SNIPPET_SOURCE_IDS = ["pasted", "bank", "drill"] as const;
