@@ -12,8 +12,8 @@ their own phone. Log every failure, even if the tester recovers.
 | 3   | Paste a Python function on Check, finish the quiz             | Quiz starts, answers verified by running, results show a Trace   |
 | 4   | Paste a JavaScript function on Check, finish the quiz         | Same as 3, through the JS runner                                 |
 | 5   | Read the Trace on a results page                              | Stepper moves Back/Next/Play, lit line matches panel, no raw dump|
-| 6   | Open Drill after at least one miss                            | Set builds from weakest concepts, reload shows the same questions|
-| 7   | Open Progress, download the CSV                               | Concept table, trend table, CSV downloads and opens              |
+| 6   | Open Drill after at least one miss                            | Fresh questions written for the weakest concepts, answers checked by running; reload shows the same questions |
+| 7   | Open Progress, download the CSV                               | Concept bars, trend chart, CSV downloads and opens              |
 
 ## Device and access checks (tester 1 only, or any laptop)
 
