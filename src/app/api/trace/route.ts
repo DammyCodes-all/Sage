@@ -25,10 +25,8 @@ const walkthroughSchema = z.object({
 });
 
 /**
- * Model-written walkthrough for code the runners cannot trace.
- * JavaScript, TypeScript and Other always land here; Python uses the real
- * tracer first and only falls back here. Every response is labelled
- * unverified in the UI because no run decides it.
+ * Model-written walkthrough shown for every language. No run decides it,
+ * so the panel tells learners to check each step against the code.
  */
 export async function POST(request: Request) {
   const profile = await getCurrentProfile();

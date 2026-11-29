@@ -182,7 +182,6 @@ export default async function ResultsPage({
       <TraceSection
         snippetId={traceSnippetId}
         code={items[0].code}
-        language={items[0].language}
         tokens={traceTokens}
       />
     </Container>
