@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { CONCEPTS, type ConceptId } from "./concepts";
 import { db } from "./db";
@@ -68,67 +68,3 @@ export async function getConceptMisses(userId: string): Promise<ConceptMiss[]> {
 export function pickDrillConcepts(misses: ConceptMiss[], count = 3): ConceptId[] {
   return misses.filter((m) => m.missed > 0).slice(0, count).map((m) => m.concept);
 }
-
-/**
- * Drill set: up to 6 questions from the bank plus the learner's own
- * verified pasted questions, covering the weak concepts. No model call.
- * Returns the rows in stable order so the snapshot is deterministic.
- */
-export async function buildDrillSet(
-  userId: string,
-  concepts: ConceptId[],
-  limit = 6,
-): Promise<
-  { id: string; concept: string; type: string; prompt: string }[]
-> {
-  if (concepts.length === 0) return [];
-
-  const perConcept = 2;
-  const picked: { id: string; concept: string; type: string; prompt: string }[] =
-    [];
-
-  for (const concept of concepts) {
-    const rows = await db
-      .select({
-        id: questions.id,
-        concept: questions.concept,
-        type: questions.type,
-        prompt: questions.prompt,
-        snippetUserId: snippets.userId,
-        snippetSource: snippets.source,
-        verified: questions.verified,
-      })
-      .from(questions)
-      .innerJoin(snippets, eq(questions.snippetId, snippets.id))
-      .where(eq(questions.concept, concept))
-      .orderBy(asc(questions.id))
-      .limit(20);
-
-    const usable = rows.filter(
-      (r) =>
-        r.snippetSource === "bank" ||
-        (r.snippetUserId === userId && r.verified),
-    );
-
-    for (const row of usable.slice(0, perConcept)) {
-      if (picked.length >= limit) break;
-      if (picked.some((p) => p.id === row.id)) continue;
-      picked.push({
-        id: row.id,
-        concept: row.concept,
-        type: row.type,
-        prompt: row.prompt,
-      });
-    }
-  }
-
-  return picked;
-}
-
-export type DrillPreview = {
-  questionId: string;
-  concept: ConceptId;
-  prompt: string;
-  code: string;
-  language: string;
-};
