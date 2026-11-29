@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
-import { buildDrillSet, getConceptMisses, pickDrillConcepts } from "@/lib/drill";
+import { getConceptMisses, pickDrillConcepts } from "@/lib/drill";
 import { getCurrentProfile, requireProfile } from "@/lib/participant";
 
 import { DrillStartButton } from "./drill-start-button";
@@ -44,16 +44,10 @@ export default async function DrillPage() {
     );
   }
 
-  const preview = await buildDrillSet(profile.id, concepts);
-  const perConcept = new Map<string, number>();
-  for (const item of preview) {
-    perConcept.set(item.concept, (perConcept.get(item.concept) ?? 0) + 1);
-  }
   const rows = concepts.flatMap((id) => {
     const found = misses.find((m) => m.concept === id);
     return found ? [found] : [];
   });
-  const questionWord = preview.length === 1 ? "question" : "questions";
   const conceptWord = concepts.length === 1 ? "concept" : "concepts";
 
   return (
@@ -65,9 +59,9 @@ export default async function DrillPage() {
 
       <Card className="mt-6 p-5 sm:p-6">
         <h2 className="text-base font-semibold">Your drill set</h2>
-        <p className="mt-1 font-mono text-small text-muted">
-          {preview.length} {questionWord} across {concepts.length}{" "}
-          {conceptWord}
+        <p className="mt-1 text-small text-muted">
+          Fresh questions for your {concepts.length} weakest {conceptWord},
+          written when you start. Every answer checked by running the code.
         </p>
         <ul className="mt-4 space-y-5">
           {rows.map((m) => (
@@ -88,37 +82,12 @@ export default async function DrillPage() {
                   style={{ width: `${m.accuracy}%` }}
                 />
               </div>
-              <p className="mt-1 text-xs text-muted">
-                {perConcept.get(m.concept) ?? 0}{" "}
-                {(perConcept.get(m.concept) ?? 0) === 1
-                  ? "question"
-                  : "questions"}{" "}
-                in this set
-              </p>
             </li>
           ))}
         </ul>
         <div className="mt-6">
           <DrillStartButton />
         </div>
-      </Card>
-
-      <Card className="mt-4 p-5 sm:p-6">
-        <h2 className="text-base font-semibold">How the set is built</h2>
-        <ul className="mt-2 space-y-2 text-small leading-6 text-muted">
-          <li>
-            Weakest concepts first, two questions each, drawn from the
-            practice bank and the pasted code you already checked.
-          </li>
-          <li>
-            Nothing new is written for drill, so every question in the set
-            has already survived a run.
-          </li>
-          <li>
-            Your answers here update your weak concepts and shape the next
-            set.
-          </li>
-        </ul>
       </Card>
     </Container>
   );
