@@ -12,6 +12,13 @@ export const metadata: Metadata = {
   title: "Progress",
 };
 
+function gapLine(gap: number | null): string | null {
+  if (gap === null) return null;
+  if (gap > 0) return `Confidence ran ${gap} points above score`;
+  if (gap < 0) return `Score ran ${Math.abs(gap)} points above confidence`;
+  return "Confidence matched score";
+}
+
 export default async function ProgressPage() {
   await requireProfile();
   const profile = await getCurrentProfile();
@@ -47,38 +54,35 @@ export default async function ProgressPage() {
               Weakest first. A positive gap means you felt surer than you
               scored.
             </p>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[420px] text-small">
-                <thead>
-                  <tr className="border-b border-border text-left font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
-                    <th className="py-2 pr-3">Concept</th>
-                    <th className="py-2 pr-3 text-right">Seen</th>
-                    <th className="py-2 pr-3 text-right">Accuracy</th>
-                    <th className="py-2 text-right">Gap</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {concepts.map((row) => (
-                    <tr key={row.concept} className="border-b border-border/60">
-                      <td className="py-2 pr-3">
-                        {getConcept(row.concept).label}
-                      </td>
-                      <td className="py-2 pr-3 text-right font-mono">
-                        {row.seen}
-                      </td>
-                      <td className="py-2 pr-3 text-right font-mono">
-                        {row.accuracy}%
-                      </td>
-                      <td className="py-2 text-right font-mono">
-                        {row.gap === null
-                          ? "-"
-                          : `${row.gap > 0 ? "+" : ""}${row.gap}`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="mt-4 space-y-5">
+              {concepts.map((row) => (
+                <li key={row.concept}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-small font-medium">
+                      {getConcept(row.concept).label}
+                    </span>
+                    <span className="font-mono text-small whitespace-nowrap text-muted">
+                      {row.correct}/{row.seen} correct
+                    </span>
+                  </div>
+                  <div
+                    className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-surface-muted"
+                    role="img"
+                    aria-label={`${getConcept(row.concept).label}: ${row.accuracy}% correct`}
+                  >
+                    <div
+                      className="calibration-fill h-full rounded-full bg-accent"
+                      style={{ width: `${row.accuracy}%` }}
+                    />
+                  </div>
+                  {gapLine(row.gap) ? (
+                    <p className="mt-1 text-xs text-muted">
+                      {gapLine(row.gap)}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           </Card>
 
           <Card className="mt-4 p-5 sm:p-6">
