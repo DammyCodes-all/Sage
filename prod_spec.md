@@ -124,7 +124,7 @@ For Python, the runner uses Python's built-in tracing hook to record variable va
 
 ### Drill mode
 
-The app counts the learner's misses per concept, then builds a set of questions from the bank and previously verified questions for the top three weak concepts. No new model call is needed unless the bank runs out, which keeps Drill fast and cheap.
+The app counts the learner's misses per concept, then writes a fresh set for the top three weak concepts: one short Python program per concept plus questions about it. Every fresh question is checked by running the code before it reaches the learner, exactly like pasted code; concepts with nothing proven fall back to bank questions. Drill stays Python-only, like the bank.
 
 ### Shape of the model response
 
