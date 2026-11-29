@@ -12,11 +12,9 @@ export const metadata: Metadata = {
   title: "Progress",
 };
 
-function gapLine(gap: number | null): string | null {
-  if (gap === null) return null;
-  if (gap > 0) return `Confidence ran ${gap} points above score`;
-  if (gap < 0) return `Score ran ${Math.abs(gap)} points above confidence`;
-  return "Confidence matched score";
+function gapSuffix(gap: number | null): string {
+  if (gap === null) return "";
+  return `, gap ${gap > 0 ? "+" : ""}${gap}`;
 }
 
 export default async function ProgressPage() {
@@ -25,6 +23,8 @@ export default async function ProgressPage() {
   if (!profile) return null;
 
   const { concepts, trend, totals } = await getProgress(profile.id);
+  const weakest = concepts.slice(0, 3);
+  const rest = concepts.slice(3);
 
   return (
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
@@ -49,20 +49,20 @@ export default async function ProgressPage() {
       ) : (
         <>
           <Card className="mt-6 p-5 sm:p-6">
-            <h2 className="text-base font-semibold">By concept</h2>
+            <h2 className="text-base font-semibold">Weakest first</h2>
             <p className="mt-1 text-small text-muted">
-              Weakest first. A positive gap means you felt surer than you
-              scored.
+              A positive gap means you felt surer than you scored. These
+              three shape your next drill.
             </p>
             <ul className="mt-4 space-y-5">
-              {concepts.map((row) => (
+              {weakest.map((row) => (
                 <li key={row.concept}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-small font-medium">
                       {getConcept(row.concept).label}
                     </span>
                     <span className="font-mono text-small whitespace-nowrap text-muted">
-                      {row.correct}/{row.seen} correct
+                      {row.correct}/{row.seen} correct{gapSuffix(row.gap)}
                     </span>
                   </div>
                   <div
@@ -75,54 +75,53 @@ export default async function ProgressPage() {
                       style={{ width: `${row.accuracy}%` }}
                     />
                   </div>
-                  {gapLine(row.gap) ? (
-                    <p className="mt-1 text-xs text-muted">
-                      {gapLine(row.gap)}
-                    </p>
-                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {rest.length > 0 ? (
+              <ul className="mt-4 space-y-2 border-t border-border/60 pt-4">
+                {rest.map((row) => (
+                  <li
+                    key={row.concept}
+                    className="flex items-baseline justify-between gap-3"
+                  >
+                    <span className="text-small text-muted">
+                      {getConcept(row.concept).label}
+                    </span>
+                    <span className="font-mono text-small whitespace-nowrap text-muted">
+                      {row.accuracy}% ({row.correct}/{row.seen})
+                      {gapSuffix(row.gap)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </Card>
+
+          <Card className="mt-4 p-5 sm:p-6">
+            <h2 className="text-base font-semibold">Over time</h2>
+            <ul className="mt-2 divide-y divide-border/60">
+              {trend.map((row, i) => (
+                <li
+                  key={row.attemptId}
+                  className="flex items-baseline justify-between gap-3 py-2"
+                >
+                  <span className="text-small text-muted">
+                    #{i + 1} {row.mode}
+                  </span>
+                  <span className="font-mono text-small whitespace-nowrap text-muted">
+                    {row.correct}/{row.answered} ({row.accuracy}%)
+                    {gapSuffix(row.gap)}
+                  </span>
                 </li>
               ))}
             </ul>
           </Card>
 
           <Card className="mt-4 p-5 sm:p-6">
-            <h2 className="text-base font-semibold">Over time</h2>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[420px] text-small">
-                <thead>
-                  <tr className="border-b border-border text-left font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
-                    <th className="py-2 pr-3">Attempt</th>
-                    <th className="py-2 pr-3 text-right">Score</th>
-                    <th className="py-2 text-right">Gap</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {trend.map((row, i) => (
-                    <tr key={row.attemptId} className="border-b border-border/60">
-                      <td className="py-2 pr-3 font-mono text-xs">
-                        #{i + 1} {row.mode}
-                      </td>
-                      <td className="py-2 pr-3 text-right font-mono">
-                        {row.correct}/{row.answered} ({row.accuracy}%)
-                      </td>
-                      <td className="py-2 text-right font-mono">
-                        {row.gap === null
-                          ? "-"
-                          : `${row.gap > 0 ? "+" : ""}${row.gap}`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-
-          <Card className="mt-4 p-5 sm:p-6">
             <h2 className="text-base font-semibold">Your data</h2>
             <p className="mt-1 text-small leading-6 text-muted">
-              Download every answer you have given as a CSV file: attempt,
-              concept, certainty, correctness and time per question. Only your
-              rows, nothing from other learners.
+              Every answer you have given as a CSV file. Only your rows.
             </p>
             <div className="mt-4">
               <a
