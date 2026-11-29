@@ -8,6 +8,8 @@ import { getConcept } from "@/lib/concepts";
 import { requireProfile, getCurrentProfile } from "@/lib/participant";
 import { getProgress } from "@/lib/progress";
 
+import { TrendChart } from "./trend-chart";
+
 export const metadata: Metadata = {
   title: "Progress",
 };
@@ -23,8 +25,6 @@ export default async function ProgressPage() {
   if (!profile) return null;
 
   const { concepts, trend, totals } = await getProgress(profile.id);
-  const weakest = concepts.slice(0, 3);
-  const rest = concepts.slice(3);
 
   return (
     <Container size="measure" className="py-10 sm:py-14 lg:mx-0">
@@ -49,20 +49,28 @@ export default async function ProgressPage() {
       ) : (
         <>
           <Card className="mt-6 p-5 sm:p-6">
+            <h2 className="text-base font-semibold">Over time</h2>
+            <div className="mt-4">
+              <TrendChart trend={trend} />
+            </div>
+          </Card>
+
+          <Card className="mt-4 p-5 sm:p-6">
             <h2 className="text-base font-semibold">Weakest first</h2>
             <p className="mt-1 text-small text-muted">
-              A positive gap means you felt surer than you scored. These
+              A positive gap means you felt surer than you scored. The top
               three shape your next drill.
             </p>
             <ul className="mt-4 space-y-5">
-              {weakest.map((row) => (
+              {concepts.map((row) => (
                 <li key={row.concept}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-small font-medium">
                       {getConcept(row.concept).label}
                     </span>
                     <span className="font-mono text-small whitespace-nowrap text-muted">
-                      {row.correct}/{row.seen} correct{gapSuffix(row.gap)}
+                      {row.accuracy}% ({row.correct}/{row.seen})
+                      {gapSuffix(row.gap)}
                     </span>
                   </div>
                   <div
@@ -75,44 +83,6 @@ export default async function ProgressPage() {
                       style={{ width: `${row.accuracy}%` }}
                     />
                   </div>
-                </li>
-              ))}
-            </ul>
-            {rest.length > 0 ? (
-              <ul className="mt-4 space-y-2 border-t border-border/60 pt-4">
-                {rest.map((row) => (
-                  <li
-                    key={row.concept}
-                    className="flex items-baseline justify-between gap-3"
-                  >
-                    <span className="text-small text-muted">
-                      {getConcept(row.concept).label}
-                    </span>
-                    <span className="font-mono text-small whitespace-nowrap text-muted">
-                      {row.accuracy}% ({row.correct}/{row.seen})
-                      {gapSuffix(row.gap)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </Card>
-
-          <Card className="mt-4 p-5 sm:p-6">
-            <h2 className="text-base font-semibold">Over time</h2>
-            <ul className="mt-2 divide-y divide-border/60">
-              {trend.map((row, i) => (
-                <li
-                  key={row.attemptId}
-                  className="flex items-baseline justify-between gap-3 py-2"
-                >
-                  <span className="text-small text-muted">
-                    #{i + 1} {row.mode}
-                  </span>
-                  <span className="font-mono text-small whitespace-nowrap text-muted">
-                    {row.correct}/{row.answered} ({row.accuracy}%)
-                    {gapSuffix(row.gap)}
-                  </span>
                 </li>
               ))}
             </ul>

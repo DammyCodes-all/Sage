@@ -22,10 +22,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
-  { key: "practice", href: "/practice", label: "Practice", icon: BookOpen01Icon },
   { key: "check", href: "/paste", label: "Check", icon: ScanSearchIcon },
   { key: "drill", href: "/drill", label: "Drill", icon: RepeatIcon },
   { key: "progress", href: "/progress", label: "Progress", icon: ChartLineData01Icon },
+  { key: "practice", href: "/practice", label: "Practice", icon: BookOpen01Icon },
 ] as const;
 
 export type NavSection = (typeof NAV_LINKS)[number]["key"];
