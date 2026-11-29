@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
-import { getConcept } from "@/lib/concepts";
+import { getConcept, isConceptId } from "@/lib/concepts";
 import { db } from "@/lib/db";
 import { questions, snippets } from "@/lib/db/schema";
 import { generateDrillSet } from "@/lib/gemini";
@@ -10,7 +10,6 @@ import {
   getConceptMisses,
   pickDrillConcepts,
 } from "@/lib/drill";
-import { isConceptId } from "@/lib/concepts";
 import { getCurrentProfile } from "@/lib/participant";
 
 const QUESTIONS_PER_CONCEPT = 2;
