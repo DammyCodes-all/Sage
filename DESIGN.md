@@ -159,7 +159,7 @@ Single-column phone flow inside a 72rem page container; prose rarely exceeds a 4
 
 Authenticated app views keep the sidebar left and left-align the measure column beside it on desktop (`lg:mx-0`), so content sits close to the nav instead of centering in the leftover space. Marketing and logged-out views stay centered.
 
-The landing is three sections: a hero with a working 3-beat trace exhibit (one real bank bug interrogated step by step), one calibration-gap proof strip, and a close with the 3-step verification pipeline and the start action. Forms are single column with a two-up grid for related fields on small screens and up.
+The landing is two centered sections on a wide 64rem column: a hero (heading, two actions, static spiral mark) and a proof plus start close (calibration gap with attributed CSC 333 numbers, then the start panel). Forms are single column with a two-up grid for related fields on small screens and up.
 
 **The One Action Rule.** Each view has one primary action. Everything else is secondary or ghost.
 

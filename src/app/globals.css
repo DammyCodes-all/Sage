@@ -457,4 +457,26 @@
       transform: scaleX(1);
     }
   }
+
+  /* Landing spiral: light sage stroke with ink speckles and ticks.
+     Stroke color adapts to the color scheme via the media query below. */
+  .spiral-stroke {
+    stroke: var(--sage-500);
+    opacity: 0.9;
+  }
+
+  .spiral-ink {
+    fill: var(--foreground);
+  }
+
+  .spiral-tick {
+    stroke: var(--foreground);
+    opacity: 0.5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .spiral-stroke {
+      stroke: var(--sage-300);
+    }
+  }
 }
