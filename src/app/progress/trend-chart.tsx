@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -68,7 +69,73 @@ export function TrendChart({ trend }: { trend: AttemptTrend[] }) {
 
   return (
     <figure>
-      <div className="flex items-center gap-4 font-mono text-xs text-muted">
+      <div
+        role="img"
+        aria-label={`Score and confidence over ${trend.length} ${trend.length === 1 ? "attempt" : "attempts"}: ${summary}`}
+      >
+        <ResponsiveContainer width="100%" height={220}>
+          <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis
+              dataKey="name"
+              tickLine={false}
+              axisLine={false}
+              interval="preserveStartEnd"
+              minTickGap={12}
+              tickMargin={8}
+              tick={{
+                fill: "var(--muted)",
+                fontSize: 11,
+                fontFamily: "var(--font-mono)",
+              }}
+            />
+            <YAxis
+              domain={[0, 100]}
+              ticks={[0, 50, 100]}
+              width={44}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v: number) => `${v}%`}
+              tickMargin={4}
+              tick={{
+                fill: "var(--muted)",
+                fontSize: 11,
+                fontFamily: "var(--font-mono)",
+              }}
+            />
+            <Tooltip content={<TrendTooltip />} />
+            <Area
+              type="linear"
+              dataKey="score"
+              stroke="none"
+              fill="var(--accent)"
+              fillOpacity={0.1}
+              isAnimationActive={!reducedMotion}
+            />
+            <Line
+              type="linear"
+              dataKey="confidence"
+              stroke="var(--warning)"
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={{ r: 3, fill: "var(--warning)", strokeWidth: 0 }}
+              activeDot={{ r: 5 }}
+              connectNulls
+              isAnimationActive={!reducedMotion}
+            />
+            <Line
+              type="linear"
+              dataKey="score"
+              stroke="var(--accent)"
+              strokeWidth={2.5}
+              dot={{ r: 4, fill: "var(--accent)", strokeWidth: 0 }}
+              activeDot={{ r: 6 }}
+              isAnimationActive={!reducedMotion}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <figcaption className="mt-2 flex items-center gap-4 font-mono text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden
@@ -83,58 +150,7 @@ export function TrendChart({ trend }: { trend: AttemptTrend[] }) {
           />
           Confidence
         </span>
-      </div>
-      <div
-        className="mt-2"
-        role="img"
-        aria-label={`Score and confidence over ${trend.length} ${trend.length === 1 ? "attempt" : "attempts"}: ${summary}`}
-      >
-        <ResponsiveContainer width="100%" height={220}>
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis
-              dataKey="name"
-              tickLine={false}
-              axisLine={false}
-              tick={{
-                fill: "var(--muted)",
-                fontSize: 11,
-                fontFamily: "var(--font-mono)",
-              }}
-            />
-            <YAxis
-              domain={[0, 100]}
-              ticks={[0, 50, 100]}
-              tickLine={false}
-              axisLine={false}
-              tick={{
-                fill: "var(--muted)"
-                fontSize: 11,
-                fontFamily: "var(--font-mono)",
-              }}
-            />
-            <Tooltip content={<TrendTooltip />} />
-            <Line
-              type="monotone"
-              dataKey="confidence"
-              stroke="var(--warning)"
-              strokeWidth={2}
-              strokeDasharray="5 4"
-              dot={{ r: 3, fill: "var(--warning)", strokeWidth: 0 }}
-              connectNulls
-              isAnimationActive={!reducedMotion}
-            />
-            <Line
-              type="monotone"
-              dataKey="score"
-              stroke="var(--accent)"
-              strokeWidth={2.5}
-              dot={{ r: 4, fill: "var(--accent)", strokeWidth: 0 }}
-              isAnimationActive={!reducedMotion}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      </figcaption>
     </figure>
   );
 }
