@@ -53,6 +53,13 @@ const modelResponseSchema = z.object({
 
 export type ModelQuestion = z.infer<typeof modelQuestionSchema>;
 
+export type DrillSet = { code: string; questions: ModelQuestion[] };
+
+const drillResponseSchema = z.object({
+  code: z.string().min(1).max(2000),
+  questions: z.array(modelQuestionSchema).min(1).max(4),
+});
+
 const CONCEPT_LIST = CONCEPTS.map((c) => c.id).join(", ");
 
 function buildPrompt(code: string, count: number): string {
