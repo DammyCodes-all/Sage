@@ -10,16 +10,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, fieldDescribedBy } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { ensureJS, verifyJSQuestion } from "@/lib/js-runner";
-import { ensurePython, normalizeOutput, verifyQuestion } from "@/lib/python-runner";
-import type { Language } from "@/lib/languages";
+import {
+  ensurePython,
+  normalizeOutput,
+  verifyQuestion,
+} from "@/lib/python-runner";
+import { isVaguePrompt } from "@/lib/prompt-guard";
+import { displayLanguageName, type Language } from "@/lib/languages";
 
 const MAX_LINES = 60;
 
-const LANGUAGE_LABELS: Record<Language, string> = {
+const RUNNABLE_LABELS: Record<string, string> = {
   python: "Python",
   javascript: "JavaScript",
   typescript: "TypeScript",
-  other: "Other language",
 };
 
 type GeneratedQuestion = {
@@ -34,6 +38,7 @@ type GeneratedQuestion = {
   harness: string;
   scope?: "full" | "last-line";
   claimedStdout: string;
+  variantCode: string | null;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
   correctIndex?: number;
@@ -64,7 +69,7 @@ export function PasteForm() {
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [detected, setDetected] = useState<Language | null>(null);
+  const [detected, setDetected] = useState<string | null>(null);
 
   const lineCount = code === "" ? 0 : code.split("\n").length;
   const overLimit = lineCount > MAX_LINES;
@@ -109,14 +114,18 @@ export function PasteForm() {
     // Each question must earn its place: the four options must be four
     // distinct answers (two identical options means two keys are right),
     // no two questions may exercise the same run, or the quiz feels
-    // like the same question twice, and our internal word "harness"
-    // must never reach the learner. A "last-line" question earns short
-    // options only: multi-line options there mean the scope was misused.
+    // like the same question twice, and our internal words ("harness",
+    // "variant") must never reach the learner. A "last-line" question
+    // earns short options only: multi-line options there mean the scope
+    // was misused. Each question shows its own code block (the variant
+    // when present), so the run key includes the shown code.
     const seenRuns = new Set<string>();
     for (const question of questions) {
       if (/harness/i.test(question.prompt)) continue;
+      if (/variant/i.test(question.prompt)) continue;
       if (/extra line/i.test(question.prompt)) continue;
       if (/final line/i.test(question.prompt)) continue;
+      if (isVaguePrompt(question.prompt, question.harness)) continue;
       if (
         question.scope === "last-line" &&
         question.options.some((option) =>
@@ -133,11 +142,10 @@ export function PasteForm() {
               language: jsLanguage,
             });
       if (!verdict.keep) continue;
-      const answers = question.options.map((option) =>
-        normalizeOutput(option),
-      );
+      const answers = question.options.map((option) => normalizeOutput(option));
       if (new Set(answers).size !== answers.length) continue;
-      const runKey = `${normalizeOutput(question.stdin)}\n${question.harness}`;
+      const shown = (question.variantCode ?? "").trim() || snippetCode.trim();
+      const runKey = `${shown}\n${normalizeOutput(question.stdin)}\n${question.harness}`;
       if (seenRuns.has(runKey)) continue;
       seenRuns.add(runKey);
       kept.push({
@@ -165,6 +173,7 @@ export function PasteForm() {
         snippetId?: string;
         cached?: boolean;
         detectedLanguage?: Language;
+        detectedLanguageName?: string | null;
         questions?: GeneratedQuestion[];
         error?: string;
       };
@@ -176,7 +185,12 @@ export function PasteForm() {
       }
 
       const found = data.detectedLanguage ?? "other";
-      setDetected(found);
+      const displayName =
+        found === "other"
+          ? (data.detectedLanguageName ??
+            displayLanguageName(found, null, code))
+          : (RUNNABLE_LABELS[found] ?? displayLanguageName(found, null, code));
+      setDetected(displayName);
 
       // Verified cache needs no run. Other has no runner, so its
       // questions stay unverified and are labelled in the quiz.
@@ -190,7 +204,9 @@ export function PasteForm() {
       // first runner keeps nothing, try the other once before giving up,
       // in case detection was wrong. No extra model call either way.
       const order: Runner[] =
-        found === "python" ? ["python", "javascript"] : ["javascript", "python"];
+        found === "python"
+          ? ["python", "javascript"]
+          : ["javascript", "python"];
       let kept: { questionId: string; correctIndex: number }[] = [];
       for (const runner of order) {
         kept = await verifyWith(runner, found, code, data.questions);
@@ -291,7 +307,7 @@ export function PasteForm() {
                   : "Check this code"}
               </Button>
               {detected && busy ? (
-                <Badge tone="neutral">Detected {LANGUAGE_LABELS[detected]}</Badge>
+                <Badge tone="neutral">Detected {detected}</Badge>
               ) : null}
             </div>
           </div>
