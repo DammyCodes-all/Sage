@@ -1,0 +1,1 @@
+ALTER TABLE `questions` ADD `variant_code` text;
