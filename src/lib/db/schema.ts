@@ -47,6 +47,8 @@ export const snippets = sqliteTable(
       .references(() => profiles.id, { onDelete: "cascade" }),
     source: text("source", { enum: SNIPPET_SOURCE_IDS }).notNull(),
     language: text("language", { enum: LANGUAGE_IDS }).notNull(),
+    /** Specific name for `other` code, for example "Java". Null otherwise. */
+    languageLabel: text("language_label"),
     code: text("code").notNull(),
     codeHash: text("code_hash").notNull(),
     createdAt: createdAt(),
@@ -73,6 +75,13 @@ export const questions = sqliteTable(
     correctIndex: integer("correct_index").notNull(),
     explanation: text("explanation").notNull(),
     verified: integer("verified", { mode: "boolean" }).notNull().default(false),
+    /**
+     * Full program shown for this question when it differs slightly from
+     * the pasted code (1 to 2 lines). Null means show the snippet code.
+     * Each question stays self-contained: the learner always sees the
+     * exact code the prompt asks about.
+     */
+    variantCode: text("variant_code"),
   },
   (table) => [
     index("questions_snippet_id_idx").on(table.snippetId),
