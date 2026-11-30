@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ensurePython, normalizeOutput, verifyQuestion } from "@/lib/python-runner";
+import { isVaguePrompt } from "@/lib/prompt-guard";
 
 type DrillQuestion = {
   id: string;
@@ -19,6 +20,7 @@ type DrillQuestion = {
   harness: string;
   scope?: "full" | "last-line";
   claimedStdout: string;
+  variantCode: string | null;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
   correctIndex?: number;
@@ -78,12 +80,15 @@ export function DrillStartButton() {
         const kept: { questionId: string; correctIndex: number }[] = [];
         // Same bar as pasted code: distinct options, one question per
         // run, no internal wording in prompts, short options only for
-        // single-line questions.
+        // single-line questions. Each question shows its own code block,
+        // so the run key includes the shown code.
         const seenRuns = new Set<string>();
         for (const question of set.questions) {
           if (/harness/i.test(question.prompt)) continue;
+          if (/variant/i.test(question.prompt)) continue;
           if (/extra line/i.test(question.prompt)) continue;
           if (/final line/i.test(question.prompt)) continue;
+          if (isVaguePrompt(question.prompt, question.harness)) continue;
           if (
             question.scope === "last-line" &&
             question.options.some((option) =>
@@ -100,7 +105,8 @@ export function DrillStartButton() {
             normalizeOutput(option),
           );
           if (new Set(answers).size !== answers.length) continue;
-          const runKey = `${normalizeOutput(question.stdin)}\n${question.harness}`;
+          const shown = (question.variantCode ?? "").trim() || set.code.trim();
+          const runKey = `${shown}\n${normalizeOutput(question.stdin)}\n${question.harness}`;
           if (seenRuns.has(runKey)) continue;
           seenRuns.add(runKey);
           kept.push({
