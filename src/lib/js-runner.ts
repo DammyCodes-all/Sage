@@ -128,13 +128,16 @@ export async function verifyJSQuestion(question: {
   harness: string;
   scope?: "full" | "last-line";
   claimedStdout: string;
+  variantCode?: string | null;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
 }): Promise<JSVerdict> {
+  const shown =
+    question.variantCode && question.variantCode.trim() !== ""
+      ? question.variantCode
+      : question.code;
   const plain = stripTypeScript(
-    question.harness
-      ? `${question.code}\n${question.harness}`
-      : question.code,
+    question.harness ? `${shown}\n${question.harness}` : shown,
     question.language,
   );
   const actual = await runJS(plain, question.stdin);
