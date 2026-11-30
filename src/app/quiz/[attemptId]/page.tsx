@@ -60,7 +60,11 @@ export default async function QuizPage({
   const codeHtml: Record<string, string> = {};
   await Promise.all(
     items.map(async (item) => {
-      codeHtml[item.id] = await highlightCodeToHtml(item.code, item.language);
+      codeHtml[item.id] = await highlightCodeToHtml(
+        item.code,
+        item.language,
+        item.languageLabel,
+      );
     }),
   );
 
