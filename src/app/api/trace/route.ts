@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { snippets } from "@/lib/db/schema";
 import { getGeminiConfig } from "@/lib/env";
+import { displayLanguageName } from "@/lib/languages";
 import { getCurrentProfile } from "@/lib/participant";
 
 const traceSchema = z.object({
@@ -47,10 +48,7 @@ export async function POST(request: Request) {
 
   const parsed = traceSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Expected a snippet." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Expected a snippet." }, { status: 400 });
   }
 
   const snippet = await db.query.snippets.findFirst({
@@ -69,10 +67,16 @@ export async function POST(request: Request) {
 
   const lines = snippet.code.split("\n").slice(0, 60);
   const numbered = lines.map((line, i) => `${i + 1}: ${line}`).join("\n");
+  const languageName =
+    displayLanguageName(
+      snippet.language,
+      snippet.languageLabel,
+      snippet.code,
+    ) ?? snippet.language;
 
   const prompt = [
     "You explain code to an undergraduate learning to read it. Walk through this program line by line in execution order.",
-    `Language: ${snippet.language}.`,
+    `Language: ${languageName}.`,
     "Code with line numbers:",
     "```",
     numbered,
@@ -108,7 +112,10 @@ export async function POST(request: Request) {
       const data: unknown = JSON.parse(text);
       const validated = walkthroughSchema.safeParse(data);
       if (!validated.success) continue;
-      return NextResponse.json({ steps: validated.data.steps }, { status: 200 });
+      return NextResponse.json(
+        { steps: validated.data.steps },
+        { status: 200 },
+      );
     } catch (error) {
       console.error("Trace walkthrough failed", error);
       continue;
