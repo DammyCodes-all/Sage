@@ -1,0 +1,1 @@
+ALTER TABLE `snippets` ADD `language_label` text;
