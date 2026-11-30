@@ -20,12 +20,12 @@ const LANGUAGE_LABELS: Record<string, string> = {
   javascript: "JavaScript",
   typescript: "TypeScript",
   text: "Text",
-  other: "Other",
 };
 
 function languageLabel(language?: string): string | null {
   if (!language) return null;
   const key = language.trim().toLowerCase();
+  if (!key || key === "other") return null;
   if (LANGUAGE_LABELS[key]) return LANGUAGE_LABELS[key];
   if (key === "js") return "JavaScript";
   if (key === "ts") return "TypeScript";
@@ -83,7 +83,7 @@ export function CodeBlock({
           tabIndex={0}
           className={cn(
             "pierre-code overflow-x-auto px-3 pt-2 pb-4 font-mono text-code-size outline-none",
-            "focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-white/25",
+            "focus-visible:ring-[3px] focus-visible:ring-white/25 focus-visible:ring-inset",
             lineNumbers && "with-line-numbers",
           )}
           dangerouslySetInnerHTML={{ __html: html }}
@@ -91,7 +91,7 @@ export function CodeBlock({
       ) : (
         <pre
           tabIndex={0}
-          className="overflow-x-auto px-3 pt-2 pb-4 font-mono text-code-size text-[#fafafa] outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-white/25"
+          className="overflow-x-auto px-3 pt-2 pb-4 font-mono text-code-size text-[#fafafa] outline-none focus-visible:ring-[3px] focus-visible:ring-white/25 focus-visible:ring-inset"
         >
           <code>
             {lineNumbers ? (
