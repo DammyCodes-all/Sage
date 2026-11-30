@@ -12,9 +12,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getConcept } from "@/lib/concepts";
 import { highlightCodeToTokens } from "@/lib/code-highlight";
 import { db } from "@/lib/db";
-import { attempts, questions, responses } from "@/lib/db/schema";
+import { attempts, questions, responses, snippets } from "@/lib/db/schema";
 import { requireProfile } from "@/lib/participant";
-import { getAttemptQuestions, getAttemptSection, getOwnedAttempt } from "@/lib/quiz";
+import {
+  getAttemptQuestions,
+  getAttemptSection,
+  getOwnedAttempt,
+} from "@/lib/quiz";
 import { SetNavSection } from "@/components/app-nav";
 import { cn } from "@/lib/cn";
 
@@ -78,9 +82,18 @@ export default async function ResultsPage({
     where: eq(questions.id, items[0].id),
   });
   const traceSnippetId = traceRow?.snippetId ?? attempt.snippetId ?? "";
+  // Trace always follows the pasted code, not a per-question variant,
+  // so the walkthrough matches what the learner originally pasted.
+  const traceSnippet = traceSnippetId
+    ? await db.query.snippets.findFirst({
+        where: eq(snippets.id, traceSnippetId),
+      })
+    : null;
+  const traceCode = traceSnippet?.code ?? items[0].code;
   const traceTokens = await highlightCodeToTokens(
-    items[0].code,
+    traceCode,
     items[0].language,
+    items[0].languageLabel,
   );
 
   return (
@@ -122,8 +135,8 @@ export default async function ResultsPage({
         <Card className="mt-4 p-5 sm:p-6">
           <h2 className="text-base font-semibold">Unfinished run</h2>
           <p className="mt-1 text-small leading-6 text-muted">
-            {skippedCount} of {items.length} questions still unanswered. Pick
-            up where you stopped to finish the set.
+            {skippedCount} of {items.length} questions still unanswered. Pick up
+            where you stopped to finish the set.
           </p>
           <div className="mt-4">
             <ButtonLink href={`/quiz/${attempt.id}`} variant="secondary">
@@ -157,7 +170,10 @@ export default async function ResultsPage({
                   <Badge tone="neutral">Skipped</Badge>
                 )}
               </div>
-              <Markdown text={item.prompt} className="mt-2 text-sm font-medium" />
+              <Markdown
+                text={item.prompt}
+                className="mt-2 text-sm font-medium"
+              />
               <p className="mt-1 font-mono text-xs text-muted">
                 {getConcept(item.concept).label}
                 {row ? `, certainty ${row.certainty} of 4` : null}
@@ -181,7 +197,7 @@ export default async function ResultsPage({
 
       <TraceSection
         snippetId={traceSnippetId}
-        code={items[0].code}
+        code={traceCode}
         tokens={traceTokens}
       />
     </Container>
