@@ -114,10 +114,9 @@ function Decor() {
 /**
  * Hero spiral: one static light-green stroke, three loop-the-loops on a
  * flat line, with ink dots and small ticks scattered around. No
- * animation, no scroll effects. Desktop shows all three loops; narrow
- * screens show just the middle loop on its own, centred with padding
- * and without the speckles, so it reads as one small mark instead of
- * debris.
+ * animation, no scroll effects. Both desktop and narrow screens show
+ * the full composition; on mobile it simply renders smaller, with the
+ * line running edge to edge.
  */
 export function LandingField({ className }: { className?: string }) {
   return (
@@ -139,7 +138,7 @@ export function LandingField({ className }: { className?: string }) {
         <Decor />
       </svg>
       <svg
-        viewBox="480 5 220 190"
+        viewBox="0 0 1200 200"
         preserveAspectRatio="xMidYMid meet"
         focusable="false"
         className="h-full w-full sm:hidden"
@@ -147,11 +146,12 @@ export function LandingField({ className }: { className?: string }) {
         <path
           d={D}
           fill="none"
-          strokeWidth={11}
+          strokeWidth={17}
           strokeLinecap="round"
           strokeLinejoin="round"
           className="spiral-stroke"
         />
+        <Decor />
       </svg>
     </div>
   );

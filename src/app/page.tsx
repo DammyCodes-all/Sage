@@ -22,16 +22,16 @@ export default async function HomePage() {
       >
         <div className="mx-auto flex w-full max-w-[64rem] flex-col items-center text-center">
           <h1 className="max-w-[20ch] text-display">
-            Can you read the code you just pasted?
+            Know the code before you trust it.
           </h1>
           <p className="mt-5 max-w-[52ch] text-body text-muted sm:text-lg sm:leading-8">
-            Paste a function. Answer four quick questions. See where you felt
-            sure and where you were right.
+            Paste in code you did not write. Answer a few quick questions.
+            Find the gap between feeling sure and being right.
           </p>
 
           <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <ButtonLink href={profile ? "/practice" : "/consent"} size="lg">
-              {profile ? "Continue practice" : "Read the notice and start"}
+            <ButtonLink href={profile ? "/paste" : "/consent"} size="lg">
+              {profile ? "Check your code" : "Read the notice and start"}
               <HugeiconsIcon
                 icon={ArrowRight02Icon}
                 aria-hidden
@@ -42,6 +42,7 @@ export default async function HomePage() {
               href={profile ? "/progress" : "/restore"}
               variant="secondary"
               size="lg"
+              className="hidden sm:inline-flex"
             >
               {profile ? "View progress" : "I have a recovery code"}
             </ButtonLink>
@@ -52,7 +53,7 @@ export default async function HomePage() {
         </div>
 
         <div className="mx-auto mt-8 w-full max-w-[64rem] sm:mt-12">
-          <LandingField className="h-44 w-full sm:h-80" />
+          <LandingField className="h-28 w-full sm:h-80" />
         </div>
       </Container>
 
