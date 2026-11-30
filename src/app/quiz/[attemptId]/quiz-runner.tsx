@@ -132,9 +132,14 @@ export function QuizRunner({
         <CodeBlock
           code={item.code}
           html={codeHtml[item.id]}
-          language={item.language}
+          language={item.languageLabel ?? undefined}
           lineNumbers
         />
+        {item.isVariant ? (
+          <p className="mt-2 text-xs text-muted">
+            Small change from your paste. Read this block as shown.
+          </p>
+        ) : null}
       </div>
 
       <Markdown text={item.prompt} className="mt-5 text-base font-medium" />
