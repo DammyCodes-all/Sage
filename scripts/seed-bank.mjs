@@ -7,6 +7,9 @@
  * exclude that participant code. Re-running is safe: rows are inserted with
  * OR IGNORE on their stable ids.
  *
+ * Works against the local file and against Turso. Point DATABASE_URL at the
+ * database you want to seed and set TURSO_AUTH_TOKEN when it is remote.
+ *
  * Usage: pnpm db:seed
  */
 import { createHash } from "node:crypto";
@@ -16,18 +19,16 @@ import { fileURLToPath } from "node:url";
 
 import { createClient } from "@libsql/client";
 
+import { loadEnvFiles } from "./load-env.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const bankPath = join(root, "src", "data", "practice-bank.json");
 
-const databaseUrl = process.env.DATABASE_URL ?? "file:./data/sage.db";
+loadEnvFiles(root);
 
-if (!databaseUrl.startsWith("file:")) {
-  console.error(
-    "Refusing to run: this seed script only supports a local file database.",
-  );
-  process.exit(1);
-}
+const databaseUrl = process.env.DATABASE_URL ?? "file:./data/sage.db";
+const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
 
 const bank = JSON.parse(readFileSync(bankPath, "utf8"));
 
@@ -35,7 +36,7 @@ function codeHash(code) {
   return createHash("sha256").update(code, "utf8").digest("hex");
 }
 
-const db = createClient({ url: databaseUrl });
+const db = createClient({ url: databaseUrl, authToken });
 
 await db.execute({
   sql: `INSERT OR IGNORE INTO profiles
