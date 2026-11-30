@@ -15,6 +15,20 @@
       "when": 1795714863726,
       "tag": "0001_colorful_deathbird",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796058791823,
+      "tag": "0002_serious_hemingway",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796059243047,
+      "tag": "0003_wonderful_preak",
+      "breakpoints": true
     }
   ]
 }
