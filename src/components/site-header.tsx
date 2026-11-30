@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -31,15 +29,7 @@ export async function SiteHeader() {
               {shortParticipantCode(profile.participantCode)}
             </Badge>
           ) : (
-            <>
-              <Link
-                href="/restore"
-                className="inline-flex h-11 items-center text-sm font-medium text-muted transition-colors hover:text-foreground"
-              >
-                Restore
-              </Link>
-              <ButtonLink href="/consent">Get started</ButtonLink>
-            </>
+            <ButtonLink href="/consent">Get started</ButtonLink>
           )}
         </div>
       </Container>
