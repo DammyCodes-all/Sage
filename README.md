@@ -78,6 +78,8 @@ pnpm db:migrate
 | `pnpm format`      | Prettier, including Tailwind class sorting           |
 | `pnpm db:generate` | Generate SQL migrations from the Drizzle schema      |
 | `pnpm db:migrate`  | Apply migrations                                     |
+| `pnpm db:doctor`   | Show the database target and its schema state        |
+| `pnpm db:seed`     | Load the practice bank (local file or Turso)         |
 | `pnpm db:push`     | Push the schema directly (local prototyping only)    |
 | `pnpm db:studio`   | Open Drizzle Studio                                  |
 | `pnpm smoke`       | End-to-end identity check (needs `pnpm dev` running) |
@@ -151,9 +153,30 @@ Local development needs no hosting or database account. For a public demo:
 2. Copy `turso db show sage --url` into `DATABASE_URL` and `turso db tokens create sage` into `TURSO_AUTH_TOKEN`.
 3. Set `RECOVERY_HASH_PEPPER` (for example `openssl rand -hex 32`) and `GEMINI_API_KEY` in Vercel.
 4. Apply migrations against Turso: `pnpm db:migrate`.
-5. Deploy the repo to Vercel.
+5. Seed the practice bank into the same database: `pnpm db:seed`.
+6. Deploy the repo to Vercel.
 
 Vercel's filesystem is ephemeral, so production must use Turso; the local `file:` URL is for development only.
+
+### "no such table: profiles" on a deployed server
+
+The app is reaching a database that has no schema. Confirm the target, then
+apply the migrations to that same database:
+
+```bash
+pnpm db:doctor   # prints the database target and any missing tables
+pnpm db:migrate
+pnpm db:seed     # first deploy only: loads the practice bank
+```
+
+`db:doctor` reads `.env` from the project directory. If pm2, systemd or another
+manager supplies the environment instead, run the commands with the same
+`DATABASE_URL` and `TURSO_AUTH_TOKEN` the service uses, then restart the app.
+For pm2, `pm2 env <id>` prints the process environment.
+
+If `DATABASE_URL` is a `file:` path, that file sits on the server's disk.
+Replacing the app directory on a redeploy deletes it. Use a Turso URL unless the
+server has a persistent volume.
 
 ## Roadmap
 
