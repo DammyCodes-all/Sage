@@ -189,12 +189,17 @@ export async function verifyQuestion(question: {
   harness: string;
   scope?: "full" | "last-line";
   claimedStdout: string;
+  variantCode?: string | null;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
 }): Promise<Verdict> {
+  const shown =
+    question.variantCode && question.variantCode.trim() !== ""
+      ? question.variantCode
+      : question.code;
   const fullCode = question.harness
-    ? `${question.code}\n${question.harness}`
-    : question.code;
+    ? `${shown}\n${question.harness}`
+    : shown;
   const actual = await runPython(fullCode, question.stdin);
 
   // Timeouts and load failures are never quiz answers. Thrown errors are:
