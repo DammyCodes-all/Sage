@@ -6,10 +6,7 @@ import { getConcept, isConceptId } from "@/lib/concepts";
 import { db } from "@/lib/db";
 import { questions, snippets } from "@/lib/db/schema";
 import { generateDrillSet } from "@/lib/gemini";
-import {
-  getConceptMisses,
-  pickDrillConcepts,
-} from "@/lib/drill";
+import { getConceptMisses, pickDrillConcepts } from "@/lib/drill";
 import { getCurrentProfile } from "@/lib/participant";
 
 const QUESTIONS_PER_CONCEPT = 2;
@@ -40,7 +37,11 @@ export async function POST() {
 
   const settled = await Promise.allSettled(
     concepts.map((concept) =>
-      generateDrillSet(concept, getConcept(concept).label, QUESTIONS_PER_CONCEPT),
+      generateDrillSet(
+        concept,
+        getConcept(concept).label,
+        QUESTIONS_PER_CONCEPT,
+      ),
     ),
   );
 
@@ -60,6 +61,7 @@ export async function POST() {
       harness: string;
       scope?: "full" | "last-line";
       claimedStdout: string;
+      variantCode: string | null;
       fixedCode: string | null;
       claimedFixedStdout: string | null;
     }[];
@@ -88,6 +90,9 @@ export async function POST() {
 
     const generated = [];
     for (const q of usable) {
+      const rawVariant = (q.variant_code ?? "").trim();
+      const variantCode =
+        rawVariant !== "" && rawVariant !== code.trim() ? rawVariant : null;
       const [row] = await db
         .insert(questions)
         .values({
@@ -98,6 +103,7 @@ export async function POST() {
           options: q.options,
           correctIndex: q.proposed_correct,
           explanation: q.explanation,
+          variantCode,
           verified: false,
         })
         .returning();
@@ -113,6 +119,7 @@ export async function POST() {
         harness: q.harness,
         scope: q.scope,
         claimedStdout: q.claimed_stdout,
+        variantCode,
         fixedCode: q.fixed_code ?? null,
         claimedFixedStdout: q.claimed_fixed_stdout ?? null,
       });
