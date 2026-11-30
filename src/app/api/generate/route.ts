@@ -8,7 +8,14 @@ import { db } from "@/lib/db";
 import { questions, snippets } from "@/lib/db/schema";
 import { generateQuestions, type ModelQuestion } from "@/lib/gemini";
 import { isConceptId } from "@/lib/concepts";
-import { sniffTypeScript, type Language } from "@/lib/languages";
+import { isVaguePrompt } from "@/lib/prompt-guard";
+import {
+  cleanLanguageName,
+  displayLanguageName,
+  guessOtherLanguage,
+  sniffTypeScript,
+  type Language,
+} from "@/lib/languages";
 import { getCurrentProfile } from "@/lib/participant";
 
 const MAX_CHARS = 6000;
@@ -31,6 +38,7 @@ export type GeneratedQuestion = {
   harness: string;
   scope?: "full" | "last-line";
   claimedStdout: string;
+  variantCode: string | null;
   fixedCode: string | null;
   claimedFixedStdout: string | null;
 };
@@ -55,6 +63,7 @@ function toGenerated(row: {
     stdin: "",
     harness: "",
     claimedStdout: "",
+    variantCode: null,
     fixedCode: null,
     claimedFixedStdout: null,
   };
@@ -117,12 +126,18 @@ export async function POST(request: Request) {
 
   if (cached && cachedVerified.length >= 3) {
     const language = cached.language as Language;
+    const cachedLabel = displayLanguageName(
+      cached.language,
+      cached.languageLabel,
+      code,
+    );
     const [copy] = await db
       .insert(snippets)
       .values({
         userId: profile.id,
         source: "pasted",
         language,
+        languageLabel: cached.languageLabel,
         code,
         codeHash,
       })
@@ -151,6 +166,7 @@ export async function POST(request: Request) {
         snippetId: copy.id,
         cached: true,
         detectedLanguage: language,
+        detectedLanguageName: cachedLabel,
         questions: withAnswers.map((q) => ({
           ...toGenerated(q),
           correctIndex: q.correctIndex,
@@ -162,11 +178,13 @@ export async function POST(request: Request) {
 
   let modelQuestions: ModelQuestion[];
   let detected: "python" | "javascript" | "other";
+  let reportedName: string | null = null;
 
   try {
     const result = await generateQuestions(code, REQUEST_COUNT);
     modelQuestions = result.questions;
     detected = result.language;
+    reportedName = result.languageName;
   } catch (error) {
     console.error("Question generation failed", error);
     return NextResponse.json(
@@ -185,21 +203,61 @@ export async function POST(request: Request) {
       ? "typescript"
       : detected;
 
+  // Other code keeps the specific name the model reported so the header
+  // can say Java instead of Other. Older rows without a name fall back to
+  // a guess from the code shape.
+  const languageLabel =
+    detected === "other"
+      ? (cleanLanguageName(reportedName) ??
+        guessOtherLanguage(code)?.label ??
+        null)
+      : null;
+
   const [snippet] = await db
     .insert(snippets)
     .values({
       userId: profile.id,
       source: "pasted",
       language,
+      languageLabel,
       code,
       codeHash,
     })
     .returning({ id: snippets.id });
 
+  // Other languages have no runner. Each question must be self-contained:
+  // the quiz shows the variant block when present, else the paste. Drop
+  // vague prompts and harness runs here, before saving, since the client
+  // starts Other quizzes without a verification pass. Variants stay
+  // allowed: unlike harness runs, the learner sees them.
+  if (detected === "other") {
+    modelQuestions = modelQuestions.filter(
+      (q) =>
+        (q.stdin ?? "").trim() === "" &&
+        (q.harness ?? "").trim() === "" &&
+        q.scope !== "last-line" &&
+        !isVaguePrompt(q.prompt, ""),
+    );
+    if (modelQuestions.length < 3) {
+      await db.delete(snippets).where(eq(snippets.id, snippet.id));
+      return NextResponse.json(
+        {
+          error:
+            "The model did not return usable questions. Try the practice bank instead.",
+        },
+        { status: 502 },
+      );
+    }
+  }
+
   const generated: GeneratedQuestion[] = [];
 
   for (const q of modelQuestions) {
     if (!isConceptId(q.concept)) continue;
+
+    const rawVariant = (q.variant_code ?? "").trim();
+    const variantCode =
+      rawVariant !== "" && rawVariant !== code.trim() ? rawVariant : null;
 
     const [row] = await db
       .insert(questions)
@@ -212,6 +270,7 @@ export async function POST(request: Request) {
         correctIndex: q.proposed_correct,
         explanation: q.explanation,
         verified: false,
+        variantCode,
       })
       .returning();
 
@@ -221,6 +280,7 @@ export async function POST(request: Request) {
       harness: q.harness,
       scope: q.scope,
       claimedStdout: q.claimed_stdout,
+      variantCode,
       fixedCode: q.fixed_code ?? null,
       claimedFixedStdout: q.claimed_fixed_stdout ?? null,
     });
@@ -231,6 +291,8 @@ export async function POST(request: Request) {
       snippetId: snippet.id,
       cached: false,
       detectedLanguage: language,
+      detectedLanguageName:
+        displayLanguageName(language, languageLabel, code) ?? languageLabel,
       questions: generated,
     },
     { status: 201 },
