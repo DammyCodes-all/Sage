@@ -9,7 +9,7 @@ import {
   snippets,
   type Attempt,
 } from "./db/schema";
-import type { QuestionType } from "./languages";
+import { displayLanguageName, type QuestionType } from "./languages";
 
 export type QuizQuestion = {
   id: string;
@@ -19,6 +19,10 @@ export type QuizQuestion = {
   options: string[];
   code: string;
   language: string;
+  /** Display name for the code header, for example "Java" for other code. */
+  languageLabel: string | null;
+  /** True when the shown code is a small change from the pasted code. */
+  isVariant: boolean;
   verified: boolean;
 };
 
@@ -29,7 +33,9 @@ function toQuizQuestion(row: {
   prompt: string;
   options: unknown;
   code: string;
+  variantCode: string | null;
   language: string;
+  languageLabel: string | null;
   verified: boolean;
 }): QuizQuestion | null {
   if (!isConceptId(row.concept)) return null;
@@ -37,14 +43,23 @@ function toQuizQuestion(row: {
   if (row.type !== "output" && row.type !== "bug" && row.type !== "explain") {
     return null;
   }
+  const code =
+    row.variantCode && row.variantCode.trim() !== ""
+      ? row.variantCode
+      : row.code;
   return {
     id: row.id,
     concept: row.concept,
     type: row.type,
     prompt: row.prompt,
     options: row.options as string[],
-    code: row.code,
+    code,
     language: row.language,
+    languageLabel: displayLanguageName(row.language, row.languageLabel, code),
+    isVariant:
+      !!row.variantCode &&
+      row.variantCode.trim() !== "" &&
+      row.variantCode.trim() !== row.code.trim(),
     verified: row.verified,
   };
 }
@@ -59,7 +74,9 @@ export async function getBankQuestions(): Promise<QuizQuestion[]> {
       prompt: questions.prompt,
       options: questions.options,
       code: snippets.code,
+      variantCode: questions.variantCode,
       language: snippets.language,
+      languageLabel: snippets.languageLabel,
       verified: questions.verified,
     })
     .from(questions)
@@ -117,7 +134,9 @@ export async function getAttemptQuestions(
       prompt: questions.prompt,
       options: questions.options,
       code: snippets.code,
+      variantCode: questions.variantCode,
       language: snippets.language,
+      languageLabel: snippets.languageLabel,
       verified: questions.verified,
     })
     .from(attemptQuestions)
@@ -142,7 +161,9 @@ export async function getAttemptQuestions(
         prompt: questions.prompt,
         options: questions.options,
         code: snippets.code,
+        variantCode: questions.variantCode,
         language: snippets.language,
+        languageLabel: snippets.languageLabel,
         verified: questions.verified,
       })
       .from(questions)
