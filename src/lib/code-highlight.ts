@@ -1,6 +1,12 @@
 import { createHighlighter, type Highlighter } from "shiki";
 import pierreDark from "@pierre/theme/pierre-dark";
 
+import {
+  cleanLanguageName,
+  guessOtherLanguage,
+  resolveOtherLanguage,
+} from "./languages";
+
 // Version drift between shiki and the theme package trips the theme
 // input type. The cast is compile-time only; the object still reaches
 // shiki unchanged at runtime.
@@ -16,9 +22,7 @@ const pierreTheme = pierreDark as unknown as string;
  * highlighter to the browser.
  */
 
-type HighlightLang = "python" | "javascript" | "typescript" | "text";
-
-const LANGS: HighlightLang[] = ["python", "javascript", "typescript", "text"];
+const CORE_LANGS = ["python", "javascript", "typescript", "text"];
 
 let highlighterPromise: Promise<Highlighter> | null = null;
 
@@ -26,17 +30,84 @@ function getHighlighter(): Promise<Highlighter> {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighter({
       themes: [pierreTheme],
-      langs: LANGS,
+      langs: CORE_LANGS,
     });
   }
   return highlighterPromise;
 }
 
-export function normalizeHighlightLanguage(language: string): HighlightLang {
-  const lang = language.trim().toLowerCase();
-  if (lang === "python") return "python";
-  if (lang === "javascript" || lang === "js") return "javascript";
-  if (lang === "typescript" || lang === "ts") return "typescript";
+function languageCandidates(
+  language: string,
+  label?: string | null,
+  code?: string,
+): string[] {
+  const primary = language.trim().toLowerCase();
+  if (
+    primary === "python" ||
+    primary === "javascript" ||
+    primary === "typescript"
+  ) {
+    return [primary];
+  }
+
+  const known = resolveOtherLanguage(label);
+  if (known) return [known.shikiId];
+
+  const cleaned = cleanLanguageName(label);
+  if (cleaned) {
+    const base = cleaned.toLowerCase();
+    return [
+      ...new Set([base, base.replace(/\s+/g, "-"), base.replace(/\s+/g, "")]),
+    ];
+  }
+
+  // Older rows saved before the model reported a name: guess from the
+  // code shape so Java still highlights as Java instead of plain text.
+  if (code) {
+    const guessed = guessOtherLanguage(code);
+    if (guessed) return [guessed.shikiId];
+  }
+
+  return [];
+}
+
+/**
+ * Preferred Shiki id for a stored language plus its display name. Unknown
+ * names still return a candidate so Shiki can try its aliases.
+ */
+export function normalizeHighlightLanguage(
+  language: string,
+  label?: string | null,
+  code?: string,
+): string {
+  return languageCandidates(language, label, code)[0] ?? "text";
+}
+
+async function ensureLanguage(
+  highlighter: Highlighter,
+  lang: string,
+): Promise<void> {
+  if (lang === "text") return;
+  if ((highlighter.getLoadedLanguages() as string[]).includes(lang as string)) {
+    return;
+  }
+  await highlighter.loadLanguage(lang as never);
+}
+
+async function resolveHighlightLanguage(
+  highlighter: Highlighter,
+  language: string,
+  label?: string | null,
+  code?: string,
+): Promise<string> {
+  for (const candidate of languageCandidates(language, label, code)) {
+    try {
+      await ensureLanguage(highlighter, candidate);
+      return candidate;
+    } catch {
+      // Not in Shiki's bundle. Try another spelling.
+    }
+  }
   return "text";
 }
 
@@ -60,16 +131,22 @@ function escapeHtml(value: string): string {
 export async function highlightCodeToHtml(
   code: string,
   language: string,
+  label?: string | null,
 ): Promise<string> {
   const display = normalizeCodeForDisplay(code);
   if (!display) return "";
-  const lang = normalizeHighlightLanguage(language);
   try {
     const highlighter = await getHighlighter();
+    const lang = await resolveHighlightLanguage(
+      highlighter,
+      language,
+      label,
+      display,
+    );
     return highlighter.codeToHtml(display, {
-      lang,
+      lang: lang as never,
       theme: "pierre-dark",
-    });
+    } as never);
   } catch {
     return `<pre class="shiki pierre-dark" style="background-color:transparent;color:#fafafa" tabindex="0"><code>${escapeHtml(display)}</code></pre>`;
   }
@@ -90,17 +167,23 @@ export type CodeToken = {
 export async function highlightCodeToTokens(
   code: string,
   language: string,
+  label?: string | null,
 ): Promise<CodeToken[][] | null> {
   const display = normalizeCodeForDisplay(code);
   if (!display) return null;
-  const lang = normalizeHighlightLanguage(language);
-  if (lang === "text") return null;
   try {
     const highlighter = await getHighlighter();
+    const lang = await resolveHighlightLanguage(
+      highlighter,
+      language,
+      label,
+      display,
+    );
+    if (lang === "text") return null;
     const raw: unknown = await highlighter.codeToTokens(display, {
-      lang,
+      lang: lang as never,
       theme: "pierre-dark",
-    });
+    } as never);
     const lines: { content: string; color?: string; fontStyle?: number }[][] =
       Array.isArray(raw) ? raw : (raw as { tokens: [] }).tokens;
     return lines.map((line) =>
